@@ -71,6 +71,6 @@ When in doubt whether something is "important", treat it as important and ask.
 - Step tracing off by default; animation only for graphs up to ~200 vertices.
 - Tests: pytest for algorithms (cross-check, NetworkX reference, d[v] ≤ d[u] + w(u,v)); manual
   checklist for the website.
-- Algorithm ownership: Noor (Dijkstra array, harness, website), Bhakt (Dijkstra heap, file format,
-  generators), Muneeb (Bellman–Ford, negative inputs, warning check, campus graph). Ask before writing
-  code in another member's area.
+- Ownership: Noor owns and builds all work (algorithms, generators, benchmarks, campus data, website,
+  report); every GitHub issue is assigned to Noor. Bhakt and Muneeb study the code and docs for the viva.
+- Issues are big (about 7 for the whole project, see `docs/PRD.md` section 11) and created one at a time.

@@ -28,6 +28,7 @@ class SSSPResult:
     pred: list[int | None]
     counts: dict[str, int] = field(default_factory=dict)
     negative_cycle: list[int] | None = None
+    trace: list[dict] | None = None  # step-by-step changes, only from core.trace (for animations)
 
     @property
     def has_negative_cycle(self) -> bool:

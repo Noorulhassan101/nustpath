@@ -229,17 +229,28 @@ is tested by hand from a written checklist before each demo. There are no automa
 
 ## 11. Team, ownership and milestones
 
-The algorithm split from the proposal stays; Noor builds the whole website on top of it.
+Noor builds all of the work: the three algorithms, generators, benchmarks, campus data, website and report.
+Every GitHub issue is assigned to Noor. This replaces the per-member split in the proposal.
 
-| Member | Owns |
+| Member | Role |
 | --- | --- |
-| Muhammad Noor-ul-Hassan | Dijkstra (array), benchmark harness, plots and tables, coordination and final report; the entire website: Flask API, React front end, Vercel setup |
-| Muhammad Bhakt Nasar | Dijkstra (binary heap), graph file format and reader, sparse and dense graph generators |
-| Muhammad Muneeb ur Rehman | Bellman–Ford with cycle detection, negative-edge, negative-cycle and adverse-ordering inputs, the Dijkstra negative-weight warning, the campus case-study graph |
+| Muhammad Noor-ul-Hassan | Builds everything; coordinates; assembles the final report and submission |
+| Muhammad Bhakt Nasar | Studies the code and `docs/algorithms/` notes (especially Dijkstra with a heap) for the viva |
+| Muhammad Muneeb ur Rehman | Studies the code and `docs/algorithms/` notes (especially Bellman–Ford) for the viva |
 
-Each member writes the pseudocode, correctness reasoning and complexity explanation for their own algorithm and
-reviews the others' work so all three can explain the whole project, website included, in the viva. (The graph
-file format and reader were built by Noor, by Noor's decision.)
+The proposal says each member explains their own algorithm's pseudocode, correctness and complexity in the
+individual viva, so the write-ups in `docs/algorithms/` are written to be studied by all three members.
+
+**Issues.** The remaining work is grouped into 7 big issues, created one at a time:
+
+1. Complete the algorithms and CLI
+2. Generators and benchmarks (including the heap-vs-array crossover analysis and the Bellman–Ford cap)
+3. Campus map data (including the farthest-places and busiest-walkways analysis, and three-way agreement)
+4. Website core: Flask API, route finder (F1), all destinations (F2), run all three (F3), OSM credit,
+   Bellman–Ford cap on the hosted site
+5. Website demos: negative-weight demo (F4), animation (F5), upload and generator (F6)
+6. Website extras: benchmark charts (F7), theory pages (F8); optional editor and tile caching
+7. Wrap-up: report (environment, seeds, one-way note), presentation, manual checklist, viva prep
 
 **Process.** A private GitHub repository (`nustpath`); one branch per feature; merges through pull requests
 only when CI is green.
@@ -309,3 +320,10 @@ Decisions made by Noor in planning on 14 December 2026.
 | 26 | Graph file format and reader built by Noor | Bhakt, as in the proposal |
 | 27 | GitHub Actions CI: backend tests + CLI smoke test, frontend lint + build | No CI |
 | 28 | PRD kept as `docs/PRD.md` in the repo | claude.ai document |
+| 29 | Shared result object (`SSSPResult`) with a negative-cycle field | Tuple; dictionary; raising an error |
+| 30 | Operation counts derived after the run (cheap counts only at heap operations) | Counting inside loops (+41–44% time, skews comparisons) |
+| 31 | CI also runs ruff, pip-audit, npm audit (high) and gitleaks | AI review; coverage minimum |
+| 32 | Noor owns and builds all work; all issues assigned to Noor | Per-member split from the proposal |
+| 33 | Remaining work grouped into 7 big issues, created one at a time | ~20 small issues |
+| 34 | CLI prints a full table up to 20 vertices, else a summary; `--all` forces the table | Always print every vertex |
+| 35 | Step traces from separate traced copies (`core/trace.py`), tested to match the real algorithms; change-only steps `[vertex, new_dist, new_pred]` | Trace flag inside real algorithms (+18% dense); full snapshots (431 KB vs 10 KB); every-event traces |
