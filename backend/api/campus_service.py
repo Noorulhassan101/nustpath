@@ -291,6 +291,54 @@ def negative_cycle(source_id) -> dict:
     return body
 
 
+# ---------- F5: step-by-step animation on the small place graph ----------
+
+
+@cache
+def small_graph() -> tuple[Graph, list[dict]]:
+    graph = read_graph(DATA_DIR / "campus_small.txt")
+    with open(DATA_DIR / "campus_small_places.csv", encoding="utf-8") as f:
+        places = [
+            {"vertex": int(r["vertex"]), "place_id": int(r["place_id"]), "name": r["name"],
+             "lat": float(r["lat"]), "lon": float(r["lon"])}
+            for r in csv.DictReader(f)
+        ]  # fmt: skip
+    return graph, places
+
+
+def animation(algorithm: str, source) -> dict:
+    """The small graph plus a step-by-step trace of the algorithm.
+
+    The website replays the trace; it never recomputes anything.
+    """
+    from core.trace import TRACED
+
+    if algorithm not in TRACED:
+        raise ApiError(f"unknown algorithm {algorithm!r}; choose from {', '.join(TRACED)}")
+    graph, places = small_graph()
+    if source in (None, ""):
+        s = next(p["vertex"] for p in places if p["name"] == DEFAULT_SOURCE)
+    else:
+        try:
+            s = int(source)
+        except ValueError:
+            s = -1
+        if not 0 <= s < graph.n:
+            raise ApiError(f"unknown small-graph vertex {source!r} (0 to {graph.n - 1})")
+    result = TRACED[algorithm](graph, s)
+    edges = sorted({(min(e.u, e.v), max(e.u, e.v), e.w) for e in graph.edges})
+    return {
+        "algorithm": algorithm,
+        "source": s,
+        "places": places,
+        "edges": [list(e) for e in edges],
+        "steps": result.trace,
+        "final": [minutes(d) for d in result.dist],
+        "counts": result.counts,
+        "negative_cycle": result.negative_cycle,
+    }
+
+
 def compare(source_id, to_id=None) -> dict:
     """Run all three algorithms from the same place on the same graph."""
     c = campus()

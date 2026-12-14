@@ -32,7 +32,8 @@ export default function CampusMap({ campus, highlight, onPlaceClick }) {
     ]
   }, [campus])
 
-  const { route, tree, placeColors, placeMinutes, selected = [], lines = [], arrows = [] } = highlight
+  const { route, tree, placeColors, placeMinutes, selected = [], lines = [], arrows = [], nodes = null } = highlight
+  const walkwayOpacity = nodes ? 0.15 : 0.5 // the animation draws its own graph on top
 
   return (
     <MapContainer bounds={bounds} boundsOptions={{ padding: [20, 20] }} preferCanvas className="map">
@@ -41,10 +42,10 @@ export default function CampusMap({ campus, highlight, onPlaceClick }) {
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         maxZoom={19}
       />
-      <Polyline positions={campus.walkways} pathOptions={{ color: '#555', weight: 1.5, opacity: 0.5 }} />
+      <Polyline positions={campus.walkways} pathOptions={{ color: '#555', weight: 1.5, opacity: walkwayOpacity }} />
       <Polyline
         positions={campus.manual_links}
-        pathOptions={{ color: '#555', weight: 1.5, opacity: 0.5, dashArray: '4 4' }}
+        pathOptions={{ color: '#555', weight: 1.5, opacity: walkwayOpacity, dashArray: '4 4' }}
       />
       {tree && <Polyline positions={tree} pathOptions={{ color: '#1d4ed8', weight: 3, opacity: 0.8 }} />}
       {route && <Polyline positions={route} pathOptions={{ color: '#dc2626', weight: 6, opacity: 0.9 }} />}
@@ -58,7 +59,21 @@ export default function CampusMap({ campus, highlight, onPlaceClick }) {
           {a.label && <Tooltip sticky>{a.label}</Tooltip>}
         </Polyline>
       ))}
-      {campus.places.map((p) => {
+      {nodes &&
+        nodes.map((n) => (
+          <CircleMarker
+            key={n.key}
+            center={[n.lat, n.lon]}
+            radius={n.radius}
+            pathOptions={{ color: n.stroke, weight: n.strokeWidth, fillColor: n.fill, fillOpacity: 1 }}
+            eventHandlers={{ click: () => n.onClick?.() }}
+          >
+            <Tooltip direction="top" offset={[0, -6]} permanent={n.permanentLabel}>
+              {n.label}
+            </Tooltip>
+          </CircleMarker>
+        ))}
+      {!nodes && campus.places.map((p) => {
         const isSelected = selected.includes(p.id)
         const fill = placeColors?.[p.id] ?? CATEGORY_COLORS[p.category]
         return (

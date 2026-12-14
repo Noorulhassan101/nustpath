@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api, timeColor } from './api'
 import CampusMap from './CampusMap'
+import AnimatePanel from './AnimatePanel'
+import { animateHighlight } from './animateHighlight'
 import ComparePanel from './ComparePanel'
 import NegativePanel from './NegativePanel'
 import { negativeHighlight } from './negativeHighlight'
@@ -12,6 +14,7 @@ const TABS = [
   { id: 'destinations', label: 'From one place' },
   { id: 'compare', label: 'Compare' },
   { id: 'negative', label: 'Negative weights' },
+  { id: 'animate', label: 'Animate' },
 ]
 
 function App() {
@@ -26,6 +29,7 @@ function App() {
   const [routeResult, setRouteResult] = useState(null)
   const [destResult, setDestResult] = useState(null)
   const [compareResult, setCompareResult] = useState(null)
+  const [animate, setAnimate] = useState({ anim: null, step: 0, playing: false, speed: 1.5, algorithm: 'dijkstra-heap', source: null, places: null })
   const [negative, setNegative] = useState({ info: null, mode: 'delivery', from: null, to: null, routeResult: null, cycleResult: null })
 
   useEffect(() => {
@@ -77,8 +81,9 @@ function App() {
     }
     if (tab === 'destinations') return { selected: [source] }
     if (tab === 'negative') return negativeHighlight(negative)
+    if (tab === 'animate') return animateHighlight(animate, setAnimate)
     return { selected: [source, target].filter((x) => x !== null) }
-  }, [tab, routeResult, destResult, from, to, source, target, negative])
+  }, [tab, routeResult, destResult, from, to, source, target, negative, animate])
 
   if (loadError) return <p className="error page">Could not load the campus map: {loadError}</p>
   if (!campus) return <p className="page">Loading the campus map…</p>
@@ -118,6 +123,7 @@ function App() {
           />
         )}
         {tab === 'negative' && <NegativePanel campus={campus} state={negative} setState={setNegative} />}
+        {tab === 'animate' && <AnimatePanel campus={campus} state={animate} setState={setAnimate} />}
         {tab === 'compare' && (
           <ComparePanel
             campus={campus}

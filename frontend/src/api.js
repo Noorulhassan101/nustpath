@@ -24,6 +24,7 @@ export const api = {
   negative: () => get('/api/negative'),
   negativeRoute: (from, to) => get('/api/negative/route', { from, to }),
   negativeCycle: (source) => get('/api/negative/cycle', { source }),
+  animation: (algorithm, source) => get('/api/animation', { algorithm, source }),
 }
 
 export const ALGORITHM_LABELS = {

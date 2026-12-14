@@ -162,3 +162,51 @@ def test_negative_cycle_detected_and_located():
 def test_negative_bad_requests(url):
     code, body = get(url)
     assert code == 400 and "unknown place" in body["error"]
+
+
+# ---------- F5: animation ----------
+
+
+def replay(n, source, steps):
+    dist = [None] * n
+    dist[source] = 0
+    for step in steps:
+        for v, d, _ in step["changes"]:
+            dist[v] = d
+    return dist
+
+
+@pytest.mark.parametrize("algorithm", list(ALGORITHMS))
+def test_animation(algorithm):
+    code, a = get(f"/api/animation?algorithm={algorithm}")
+    assert code == 200
+    assert len(a["places"]) == 61 and len(a["edges"]) == 110
+    assert a["places"][a["source"]]["name"] == "SEECS UG Block"  # default start
+    assert len(a["steps"]) >= 1
+    # replaying the changes rebuilds the final distances (what the website's player does)
+    final = replay(61, a["source"], a["steps"])
+    assert [round(d, 2) if d is not None else None for d in final] == a["final"]
+    json.dumps(a, allow_nan=False)
+
+
+def test_animation_dijkstra_one_step_per_place():
+    code, a = get("/api/animation?algorithm=dijkstra-array&source=0")
+    assert code == 200 and a["source"] == 0
+    assert len(a["steps"]) == 61 and a["steps"][0]["settled"] == 0
+
+
+def test_animation_bellman_ford_rounds():
+    code, a = get("/api/animation?algorithm=bellman-ford")
+    assert code == 200 and all("round" in s for s in a["steps"])
+
+
+@pytest.mark.parametrize(
+    "url, fragment",
+    [
+        ("/api/animation?algorithm=bfs", "unknown algorithm"),
+        ("/api/animation?source=61", "unknown small-graph vertex"),
+    ],
+)
+def test_animation_bad_requests(url, fragment):
+    code, body = get(url)
+    assert code == 400 and fragment in body["error"]

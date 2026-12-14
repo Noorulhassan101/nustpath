@@ -9,6 +9,7 @@ Endpoints (all GET, JSON):
     /api/negative                                       delivery legs, cycle leg, demo defaults
     /api/negative/route?from=<place id>&to=<place id>   Dijkstra vs Bellman-Ford on the delivery map
     /api/negative/cycle?source=<place id>               Bellman-Ford on the negative-cycle map
+    /api/animation?algorithm=<name>[&source=<small-graph vertex>]   small graph + step trace
 Errors: HTTP 400 with {"error": "..."}.
 """
 
@@ -75,6 +76,12 @@ def negative_route():
 @app.get("/api/negative/cycle")
 def negative_cycle():
     return jsonify(svc.negative_cycle(request.args.get("source")))
+
+
+@app.get("/api/animation")
+def animation():
+    args = request.args
+    return jsonify(svc.animation(args.get("algorithm", DEFAULT_ALGORITHM), args.get("source")))
 
 
 @app.get("/api/<path:unknown>")

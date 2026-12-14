@@ -262,3 +262,60 @@ footer {
 .swatch.green {
   background: #16a34a;
 }
+
+.player {
+  display: flex;
+  gap: 4px;
+  margin: 6px 0;
+}
+
+.player button {
+  flex: 1;
+  padding: 7px 0;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: white;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.player button.play {
+  flex: 2;
+  background: #2563eb;
+  border-color: #2563eb;
+  color: white;
+  font-weight: 600;
+}
+
+.scrub {
+  width: 100%;
+}
+
+.explain {
+  background: #f3f4f6;
+  border-radius: 6px;
+  padding: 8px 10px;
+  min-height: 56px;
+}
+
+.legend-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: #4b5563;
+}
+
+.legend-list i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.legend-list i.bar {
+  width: 14px;
+  height: 4px;
+  border-radius: 0;
+}
