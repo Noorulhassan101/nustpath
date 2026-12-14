@@ -1,11 +1,19 @@
 """Flask API. Vercel runs this file as a Python service; locally it also serves the built React app.
 
-Endpoints (all GET, JSON):
+Endpoints (JSON):
     /api/health
     /api/campus                                         places, walkways, default source, algorithms
     /api/route?from=<place id>&to=<place id>&algorithm=<name>
     /api/destinations?source=<place id>&algorithm=<name>
     /api/compare?source=<place id>[&to=<place id>]
+    /api/negative                                       delivery legs, cycle leg, demo defaults
+    /api/negative/route?from=<place id>&to=<place id>   Dijkstra vs Bellman-Ford on the delivery map
+    /api/negative/cycle?source=<place id>               Bellman-Ford on the negative-cycle map
+    /api/animation?algorithm=<name>[&source=<small-graph vertex>]   small graph + step trace
+    POST /api/graph/load       {text}                       size, layout, edges of any graph
+    GET  /api/graph/generate?family=&vertices=&density=&seed=  generated graph text + layout
+    POST /api/graph/run        {text, algorithm, source}    distances, routes, counts, warning/cycle
+    POST /api/graph/animation  {text, algorithm, source}    step trace (graphs up to 200 vertices)
 Errors: HTTP 400 with {"error": "..."}.
 """
 
@@ -19,12 +27,14 @@ if str(BACKEND_DIR) not in sys.path:  # lets `import core` work on Vercel, where
 from flask import Flask, jsonify, request, send_from_directory  # noqa: E402
 
 from api import campus_service as svc  # noqa: E402
+from api import graph_service as graphs  # noqa: E402
 
 FRONTEND_DIST = BACKEND_DIR.parent / "frontend" / "dist"
 DEFAULT_ALGORITHM = "dijkstra-heap"
 
 app = Flask(__name__, static_folder=None)
 app.json.sort_keys = False
+app.config["MAX_CONTENT_LENGTH"] = 2 * graphs.MAX_TEXT_BYTES  # uploaded graph text arrives as JSON
 
 
 @app.errorhandler(svc.ApiError)
@@ -59,7 +69,64 @@ def compare():
     return jsonify(svc.compare(request.args.get("source"), request.args.get("to")))
 
 
-@app.get("/api/<path:unknown>")
+@app.get("/api/negative")
+def negative():
+    return jsonify(svc.negative_data())
+
+
+@app.get("/api/negative/route")
+def negative_route():
+    return jsonify(svc.negative_route(request.args.get("from"), request.args.get("to")))
+
+
+@app.get("/api/negative/cycle")
+def negative_cycle():
+    return jsonify(svc.negative_cycle(request.args.get("source")))
+
+
+@app.get("/api/animation")
+def animation():
+    args = request.args
+    return jsonify(svc.animation(args.get("algorithm", DEFAULT_ALGORITHM), args.get("source")))
+
+
+def _json_body() -> dict:
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        raise svc.ApiError("send a JSON body")
+    return body
+
+
+@app.post("/api/graph/load")
+def graph_load():
+    text = _json_body().get("text")
+    return jsonify(graphs.describe(graphs.load(text)))
+
+
+@app.get("/api/graph/generate")
+def graph_generate():
+    a = request.args
+    return jsonify(graphs.generate(a.get("family", ""), a.get("vertices"), a.get("density"), a.get("seed")))
+
+
+@app.post("/api/graph/run")
+def graph_run():
+    b = _json_body()
+    return jsonify(graphs.run(b.get("text"), b.get("algorithm", DEFAULT_ALGORITHM), b.get("source")))
+
+
+@app.post("/api/graph/animation")
+def graph_animation():
+    b = _json_body()
+    return jsonify(graphs.animation(b.get("text"), b.get("algorithm", DEFAULT_ALGORITHM), b.get("source")))
+
+
+@app.errorhandler(413)
+def too_large(_):
+    return jsonify(error="the upload is too large"), 413
+
+
+@app.route("/api/<path:unknown>", methods=["GET", "POST"])
 def api_not_found(unknown: str):
     return jsonify(error=f"no such endpoint: /api/{unknown}"), 404
 

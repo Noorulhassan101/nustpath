@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api, timeColor } from './api'
 import CampusMap from './CampusMap'
+import ErrorBoundary from './ErrorBoundary'
+import AnimatePanel from './AnimatePanel'
+import { animateHighlight } from './animateHighlight'
 import ComparePanel from './ComparePanel'
+import GraphPanel from './GraphPanel'
+import GraphView from './GraphView'
+import NegativePanel from './NegativePanel'
+import { negativeHighlight } from './negativeHighlight'
 import DestinationsPanel from './DestinationsPanel'
 import RoutePanel from './RoutePanel'
 
@@ -9,6 +16,9 @@ const TABS = [
   { id: 'route', label: 'Route' },
   { id: 'destinations', label: 'From one place' },
   { id: 'compare', label: 'Compare' },
+  { id: 'negative', label: 'Negative weights' },
+  { id: 'animate', label: 'Animate' },
+  { id: 'graph', label: 'Your graph' },
 ]
 
 function App() {
@@ -23,6 +33,9 @@ function App() {
   const [routeResult, setRouteResult] = useState(null)
   const [destResult, setDestResult] = useState(null)
   const [compareResult, setCompareResult] = useState(null)
+  const [animate, setAnimate] = useState({ anim: null, step: 0, playing: false, speed: 1.5, algorithm: 'dijkstra-heap', source: null, places: null })
+  const [graph, setGraph] = useState({ info: null, text: '', name: '', algorithm: 'dijkstra-heap', source: 0, result: null, anim: null, showAnimation: false, step: 0, playing: false, speed: 1.5 })
+  const [negative, setNegative] = useState({ info: null, mode: 'delivery', from: null, to: null, routeResult: null, cycleResult: null })
 
   useEffect(() => {
     api
@@ -47,6 +60,10 @@ function App() {
       setRouteResult(null)
     } else if (tab === 'destinations') {
       setSource(id)
+    } else if (tab === 'negative') {
+      setNegative((s) =>
+        s.from === null || s.to !== null ? { ...s, from: id, to: null, routeResult: null } : { ...s, to: id, routeResult: null },
+      )
     } else {
       if (source === null) setSource(id)
       else setTarget(id)
@@ -68,8 +85,10 @@ function App() {
       return { tree: destResult.tree, placeColors, placeMinutes, selected: [source] }
     }
     if (tab === 'destinations') return { selected: [source] }
+    if (tab === 'negative') return negativeHighlight(negative)
+    if (tab === 'animate') return animateHighlight(animate, setAnimate)
     return { selected: [source, target].filter((x) => x !== null) }
-  }, [tab, routeResult, destResult, from, to, source, target])
+  }, [tab, routeResult, destResult, from, to, source, target, negative, animate])
 
   if (loadError) return <p className="error page">Could not load the campus map: {loadError}</p>
   if (!campus) return <p className="page">Loading the campus map…</p>
@@ -88,6 +107,7 @@ function App() {
             </button>
           ))}
         </nav>
+        <ErrorBoundary key={tab}>
         {tab === 'route' && (
           <RoutePanel
             campus={campus}
@@ -108,6 +128,9 @@ function App() {
             setResult={setDestResult}
           />
         )}
+        {tab === 'negative' && <NegativePanel campus={campus} state={negative} setState={setNegative} />}
+        {tab === 'animate' && <AnimatePanel campus={campus} state={animate} setState={setAnimate} />}
+        {tab === 'graph' && <GraphPanel campus={campus} state={graph} setState={setGraph} />}
         {tab === 'compare' && (
           <ComparePanel
             campus={campus}
@@ -119,6 +142,7 @@ function App() {
             setResult={setCompareResult}
           />
         )}
+        </ErrorBoundary>
         <footer className="muted small">
           Walking speed 1.4 m/s. Dashed lines are paths added by hand where OpenStreetMap is missing them.
           <br />
@@ -126,7 +150,13 @@ function App() {
         </footer>
       </aside>
       <main>
-        <CampusMap campus={campus} highlight={highlight} onPlaceClick={onPlaceClick} />
+        <ErrorBoundary key={tab}>
+        {tab === 'graph' ? (
+          <GraphView graph={graph} />
+        ) : (
+          <CampusMap campus={campus} highlight={highlight} onPlaceClick={onPlaceClick} />
+        )}
+        </ErrorBoundary>
       </main>
     </div>
   )

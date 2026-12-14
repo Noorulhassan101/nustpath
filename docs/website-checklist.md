@@ -39,6 +39,35 @@ Last full run: 15 December 2026, preview of the website-core branch (Noor): F1�
       Bellman–Ford
 - [ ] The note says the times are a single run, not a benchmark
 
+## F4 Negative weights
+
+- [ ] Delivery map: 5 purple arrows (paid delivery legs); hovering one shows its negative cost
+- [ ] Zainab Hostel → Ghazali Hostel 2 (preselected), Run: red warning banner; Dijkstra 17.69 min (red), Bellman–Ford
+      15.89 min (green); "Dijkstra is wrong by 1.80 min"; green route and dashed orange route on the map
+- [ ] SEECS UG Block → Gate 1: "Here Dijkstra happens to be right…"
+- [ ] Negative-cycle map, Run Bellman–Ford from Concordia 2: "Negative cycle detected", loop C2 → SEECS highlighted in
+      red, cost −2.52 min per lap
+
+## F5 Animate
+
+- [ ] Load animation (Dijkstra heap, from SEECS UG Block): the 61-place graph is drawn; walkways fade
+- [ ] Play: one place settled per step (red, then dark blue); reached places yellow; improved edges flash orange;
+      blue tree grows; the sentence under the controls explains each step
+- [ ] Pause, step back, step forward, jump to start/end, scrub bar and speed slider all work
+- [ ] Bellman–Ford: one round per step; the last round says nothing changed (early stop)
+- [ ] Choosing another Start (list or clicking a place) and loading again starts from there
+
+## F6 Your graph
+
+- [ ] Upload `backend/data/samples/small.txt`: drawn with 5 numbered vertices, arrows and weights
+- [ ] Run (Dijkstra heap, start 0): distances 0, 3, 1, 4, 6 in the table and on the drawing; blue tree
+- [ ] Upload `dijkstra_fails.txt`, run Dijkstra: warning banner; vertex 3 shows 3. Bellman–Ford: −3
+- [ ] Upload `negative_cycle.txt`, run Bellman–Ford: "Negative cycle detected", cycle drawn in red
+- [ ] Animate on a small graph: the player works on the drawing
+- [ ] Generate each family (20 vertices, seed 1): drawn; Download gives a file that uploads again
+- [ ] Generate sparse with 500 vertices: "more than 300 … can be drawn", Animate disabled, table of results
+- [ ] Upload a broken file (e.g. an edge to a vertex that does not exist): clear error with the line number
+
 ## Errors and edge cases
 
 - [ ] Reloading the page keeps working (no blank page)

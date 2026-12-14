@@ -1,11 +1,10 @@
 // Thin wrapper over the Flask API. All algorithm work happens in Python; this file only fetches results.
 
-async function get(path, params = {}) {
-  const query = new URLSearchParams(
-    Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ''),
-  )
-  const url = query.toString() ? `${path}?${query}` : path
-  const res = await fetch(url)
+async function post(path, body) {
+  return parse(await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }))
+}
+
+async function parse(res) {
   let body
   try {
     body = await res.json()
@@ -16,11 +15,27 @@ async function get(path, params = {}) {
   return body
 }
 
+async function get(path, params = {}) {
+  const query = new URLSearchParams(
+    Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ''),
+  )
+  const url = query.toString() ? `${path}?${query}` : path
+  return parse(await fetch(url))
+}
+
 export const api = {
   campus: () => get('/api/campus'),
   route: (from, to, algorithm) => get('/api/route', { from, to, algorithm }),
   destinations: (source, algorithm) => get('/api/destinations', { source, algorithm }),
   compare: (source, to) => get('/api/compare', { source, to }),
+  negative: () => get('/api/negative'),
+  negativeRoute: (from, to) => get('/api/negative/route', { from, to }),
+  negativeCycle: (source) => get('/api/negative/cycle', { source }),
+  animation: (algorithm, source) => get('/api/animation', { algorithm, source }),
+  graphLoad: (text) => post('/api/graph/load', { text }),
+  graphGenerate: (g) => get('/api/graph/generate', g),
+  graphRun: (text, algorithm, source) => post('/api/graph/run', { text, algorithm, source }),
+  graphAnimation: (text, algorithm, source) => post('/api/graph/animation', { text, algorithm, source }),
 }
 
 export const ALGORITHM_LABELS = {
