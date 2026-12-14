@@ -326,4 +326,8 @@ Decisions made by Noor in planning on 14 December 2026.
 | 32 | Noor owns and builds all work; all issues assigned to Noor | Per-member split from the proposal |
 | 33 | Remaining work grouped into 7 big issues, created one at a time | ~20 small issues |
 | 34 | CLI prints a full table up to 20 vertices, else a summary; `--all` forces the table | Always print every vertex |
+| 36 | Benchmark plan: 6 families; dense capped at V = 2,000; 60 s limit per run; no heap-worst-case family | Dense to 5,000 (~2.3 GB); heap-worst-case family |
+| 37 | Generators: spanning tree for reachability; potentials (0–100) for negative edges; reversed path for adverse order | Forward-only (DAG) negative graphs |
+| 38 | Memory from a separate tracemalloc run; results as CSV + JSON with environment | Memory measured during timed runs |
+| 39 | Bellman–Ford reads the edge list in place (O(V) extra space, faster) | Copying the edge list (141 MB on dense V = 2,000) |
 | 35 | Step traces from separate traced copies (`core/trace.py`), tested to match the real algorithms; change-only steps `[vertex, new_dist, new_pred]` | Trace flag inside real algorithms (+18% dense); full snapshots (431 KB vs 10 KB); every-event traces |
