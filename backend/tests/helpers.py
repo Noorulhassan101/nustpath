@@ -55,5 +55,7 @@ def assert_valid_result(graph: Graph, result: SSSPResult) -> None:
         path = result.path_to(v)
         assert path[0] == s and path[-1] == v
         assert len(set(path)) == len(path), f"path to {v} repeats a vertex"
-        length = sum(cheapest[(a, b)] for a, b in zip(path, path[1:]))
-        assert math.isclose(length, dist[v], abs_tol=1e-9), f"path to {v} sums to {length}, dist says {dist[v]}"
+        length = sum(cheapest[(a, b)] for a, b in zip(path, path[1:], strict=False))  # consecutive pairs
+        assert math.isclose(length, dist[v], abs_tol=1e-9), (
+            f"path to {v} sums to {length}, dist says {dist[v]}"
+        )

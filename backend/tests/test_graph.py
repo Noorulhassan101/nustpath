@@ -12,6 +12,7 @@ SAMPLES = Path(__file__).resolve().parent.parent / "data" / "samples"
 
 # ---------- valid input ----------
 
+
 def test_basic_graph():
     g = parse_graph("3 2\n0 1 5\n1 2 7\n")
     assert (g.n, g.m) == (3, 2)
@@ -63,11 +64,15 @@ def test_graph_constructor_validates():
 
 # ---------- sample files ----------
 
-@pytest.mark.parametrize("name, n, m, negative", [
-    ("small.txt", 5, 7, False),
-    ("negative_edges.txt", 4, 5, True),
-    ("negative_cycle.txt", 4, 4, True),
-])
+
+@pytest.mark.parametrize(
+    "name, n, m, negative",
+    [
+        ("small.txt", 5, 7, False),
+        ("negative_edges.txt", 4, 5, True),
+        ("negative_cycle.txt", 4, 4, True),
+    ],
+)
 def test_sample_files_load(name, n, m, negative):
     g = read_graph(SAMPLES / name)
     assert (g.n, g.m, g.has_negative_weight()) == (n, m, negative)
@@ -86,7 +91,8 @@ def test_sample_expected_distances_match_networkx():
     assert [small[v] for v in range(5)] == [0, 3, 1, 4, 6]
 
     neg = nx.single_source_bellman_ford_path_length(
-        _to_networkx(read_graph(SAMPLES / "negative_edges.txt")), 0)
+        _to_networkx(read_graph(SAMPLES / "negative_edges.txt")), 0
+    )
     assert [neg[v] for v in range(4)] == [0, 2, 4, -1]
 
     assert nx.negative_edge_cycle(_to_networkx(read_graph(SAMPLES / "negative_cycle.txt")))
@@ -99,28 +105,32 @@ def test_read_missing_file():
 
 # ---------- malformed input: clear errors with line numbers ----------
 
-@pytest.mark.parametrize("text, line, fragment", [
-    ("", None, "empty"),
-    ("# only a comment\n\n", None, "empty"),
-    ("3\n", 1, "2 numbers"),
-    ("3 1 7\n0 1 1\n", 1, "2 numbers"),
-    ("x 1\n0 1 1\n", 1, "vertex count must be a whole number"),
-    ("3 1.5\n0 1 1\n", 1, "edge count must be a whole number"),
-    ("0 0\n", 1, "at least 1"),
-    ("3 -1\n", 1, "can't be negative"),
-    ("3 2\n0 1 1\n", None, "header says 2 edges but the file has 1"),
-    ("3 1\n0 1 1\n1 2 1\n", 3, "header says 1 edges but the file has 2"),
-    ("3 1\n0 1\n", 2, "3 values"),
-    ("3 1\n0 1 1 9\n", 2, "3 values"),
-    ("3 1\n0 a 1\n", 2, "'to' vertex must be a whole number"),
-    ("3 1\n0.0 1 1\n", 2, "'from' vertex must be a whole number"),
-    ("3 1\n0 3 1\n", 2, "vertex 3 is out of range"),
-    ("3 1\n-1 2 1\n", 2, "vertex -1 is out of range"),
-    ("3 1\n0 1 abc\n", 2, "weight must be a number"),
-    ("3 1\n0 1 inf\n", 2, "finite"),
-    ("3 1\n0 1 nan\n", 2, "finite"),
-    ("# header next\n\n3 1\n\n0 9 1\n", 5, "out of range"),
-])
+
+@pytest.mark.parametrize(
+    "text, line, fragment",
+    [
+        ("", None, "empty"),
+        ("# only a comment\n\n", None, "empty"),
+        ("3\n", 1, "2 numbers"),
+        ("3 1 7\n0 1 1\n", 1, "2 numbers"),
+        ("x 1\n0 1 1\n", 1, "vertex count must be a whole number"),
+        ("3 1.5\n0 1 1\n", 1, "edge count must be a whole number"),
+        ("0 0\n", 1, "at least 1"),
+        ("3 -1\n", 1, "can't be negative"),
+        ("3 2\n0 1 1\n", None, "header says 2 edges but the file has 1"),
+        ("3 1\n0 1 1\n1 2 1\n", 3, "header says 1 edges but the file has 2"),
+        ("3 1\n0 1\n", 2, "3 values"),
+        ("3 1\n0 1 1 9\n", 2, "3 values"),
+        ("3 1\n0 a 1\n", 2, "'to' vertex must be a whole number"),
+        ("3 1\n0.0 1 1\n", 2, "'from' vertex must be a whole number"),
+        ("3 1\n0 3 1\n", 2, "vertex 3 is out of range"),
+        ("3 1\n-1 2 1\n", 2, "vertex -1 is out of range"),
+        ("3 1\n0 1 abc\n", 2, "weight must be a number"),
+        ("3 1\n0 1 inf\n", 2, "finite"),
+        ("3 1\n0 1 nan\n", 2, "finite"),
+        ("# header next\n\n3 1\n\n0 9 1\n", 5, "out of range"),
+    ],
+)
 def test_malformed_input(text, line, fragment):
     with pytest.raises(GraphFormatError) as info:
         parse_graph(text)

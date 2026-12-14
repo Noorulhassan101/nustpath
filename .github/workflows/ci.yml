@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   backend:
-    name: Backend tests (Python 3.13)
+    name: Backend lint, tests and audit (Python 3.13)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -28,13 +28,19 @@ jobs:
           cache-dependency-path: backend/pyproject.toml
       - name: Install
         run: pip install -e ".[dev]"
+      - name: Lint (ruff)
+        run: ruff check --output-format=github .
+      - name: Format check (ruff)
+        run: ruff format --check .
       - name: Run tests
         run: pytest -v
       - name: CLI smoke test
-        run: run_algorithm --algorithm dijkstra-heap --input data/samples/small.txt
+        run: run_algorithm --algorithm dijkstra-array --input data/samples/small.txt
+      - name: Dependency vulnerabilities (pip-audit)
+        run: pip-audit --skip-editable
 
   frontend:
-    name: Frontend lint and build (Node 22)
+    name: Frontend lint, build and audit (Node 22)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -48,7 +54,23 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Install
         run: npm ci
-      - name: Lint
+      - name: Lint (oxlint)
         run: npm run lint
       - name: Build
         run: npm run build
+      - name: Dependency vulnerabilities (npm audit)
+        run: npm audit --audit-level=high
+
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read # gitleaks lists the commits of a pull request
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # scan the full history, not just the latest commit
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
