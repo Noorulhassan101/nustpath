@@ -433,3 +433,26 @@ button.link {
   background: white;
   cursor: pointer;
 }
+
+.chart-page {
+  height: 100%;
+  padding: 16px 24px;
+}
+
+.chart-page h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.chart-foot {
+  text-align: center;
+}
+
+.findings {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.findings li {
+  margin-bottom: 6px;
+}

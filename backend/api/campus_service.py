@@ -276,10 +276,8 @@ def negative_cycle(source_id) -> dict:
     for e in graph.edges:
         cheapest[(e.u, e.v)] = min(e.w, cheapest.get((e.u, e.v), math.inf))
     closed = cycle + cycle[:1]
-    places_on = []
-    for v in cycle:
-        for pid in c.place_at_vertex.get(v, []):
-            places_on.append(c.places[pid]["name"])
+    # One name per walkway point on the loop (SEECS UG and PG attach to the same point: name it once).
+    places_on = [c.places[c.place_at_vertex[v][0]]["name"] for v in cycle if c.place_at_vertex.get(v)]
     body.update(
         {
             "cycle": [list(c.coords[v]) for v in closed],
@@ -337,6 +335,21 @@ def animation(algorithm: str, source) -> dict:
         "counts": result.counts,
         "negative_cycle": result.negative_cycle,
     }
+
+
+# ---------- F7: benchmark results ----------
+
+RESULTS_JSON = Path(__file__).resolve().parent.parent / "benchmarks" / "results" / "results.json"
+
+
+@cache
+def benchmark_results() -> dict:
+    """The saved results of the laptop benchmark run (the website never runs benchmarks)."""
+    import json
+
+    if not RESULTS_JSON.exists():
+        raise ApiError("no benchmark results saved yet; run `python -m benchmarks.run` on a laptop")
+    return json.loads(RESULTS_JSON.read_text(encoding="utf-8"))
 
 
 def compare(source_id, to_id=None) -> dict:

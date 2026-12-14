@@ -4,6 +4,8 @@ import CampusMap from './CampusMap'
 import ErrorBoundary from './ErrorBoundary'
 import AnimatePanel from './AnimatePanel'
 import { animateHighlight } from './animateHighlight'
+import BenchmarksPanel from './BenchmarksPanel'
+import BenchmarksView from './BenchmarksView'
 import ComparePanel from './ComparePanel'
 import GraphPanel from './GraphPanel'
 import GraphView from './GraphView'
@@ -19,6 +21,7 @@ const TABS = [
   { id: 'negative', label: 'Negative weights' },
   { id: 'animate', label: 'Animate' },
   { id: 'graph', label: 'Your graph' },
+  { id: 'benchmarks', label: 'Benchmarks' },
 ]
 
 function App() {
@@ -35,6 +38,7 @@ function App() {
   const [compareResult, setCompareResult] = useState(null)
   const [animate, setAnimate] = useState({ anim: null, step: 0, playing: false, speed: 1.5, algorithm: 'dijkstra-heap', source: null, places: null })
   const [graph, setGraph] = useState({ info: null, text: '', name: '', algorithm: 'dijkstra-heap', source: 0, result: null, anim: null, showAnimation: false, step: 0, playing: false, speed: 1.5 })
+  const [bench, setBench] = useState({ data: null, chartId: 'time_sparse', family: null })
   const [negative, setNegative] = useState({ info: null, mode: 'delivery', from: null, to: null, routeResult: null, cycleResult: null })
 
   useEffect(() => {
@@ -130,6 +134,7 @@ function App() {
         )}
         {tab === 'negative' && <NegativePanel campus={campus} state={negative} setState={setNegative} />}
         {tab === 'animate' && <AnimatePanel campus={campus} state={animate} setState={setAnimate} />}
+        {tab === 'benchmarks' && <BenchmarksPanel state={bench} setState={setBench} />}
         {tab === 'graph' && <GraphPanel campus={campus} state={graph} setState={setGraph} />}
         {tab === 'compare' && (
           <ComparePanel
@@ -153,6 +158,8 @@ function App() {
         <ErrorBoundary key={tab}>
         {tab === 'graph' ? (
           <GraphView graph={graph} />
+        ) : tab === 'benchmarks' ? (
+          <BenchmarksView state={bench} />
         ) : (
           <CampusMap campus={campus} highlight={highlight} onPlaceClick={onPlaceClick} />
         )}
