@@ -2,7 +2,7 @@
 # Leg cost = walking time - rebate, rebate = 1.5 x walking time.
 # Legs: campus_delivery_legs.csv.
 # No negative cycle (checked with Bellman-Ford). Vertices as in campus_full.txt. Map data (c) OpenStreetMap contributors, Open Database License (ODbL)
-3207 7151
+3210 7159
 7 6 0.2
 6 7 0.2
 6 5 0.26
@@ -7149,6 +7149,14 @@
 803 179 0.29
 582 766 0.4
 766 582 0.4
+3060 3207 0.61
+3207 3060 0.61
+3207 3208 0.96
+3208 3207 0.96
+3208 3209 1.21
+3209 3208 1.21
+3209 2232 0.85
+2232 3209 0.85
 360 3060 -1.26
 622 1780 -2.11
 3084 2250 -0.34

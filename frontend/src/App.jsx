@@ -1,24 +1,134 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { api, timeColor } from './api'
+import CampusMap from './CampusMap'
+import ComparePanel from './ComparePanel'
+import DestinationsPanel from './DestinationsPanel'
+import RoutePanel from './RoutePanel'
+
+const TABS = [
+  { id: 'route', label: 'Route' },
+  { id: 'destinations', label: 'From one place' },
+  { id: 'compare', label: 'Compare' },
+]
 
 function App() {
-  const [api, setApi] = useState('checking...')
+  const [campus, setCampus] = useState(null)
+  const [loadError, setLoadError] = useState(null)
+  const [tab, setTab] = useState('route')
+
+  const [from, setFrom] = useState(null)
+  const [to, setTo] = useState(null)
+  const [source, setSource] = useState(null)
+  const [target, setTarget] = useState(null)
+  const [routeResult, setRouteResult] = useState(null)
+  const [destResult, setDestResult] = useState(null)
+  const [compareResult, setCompareResult] = useState(null)
 
   useEffect(() => {
-    fetch('/api/health')
-      .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
-      .then((data) => setApi(data.status === 'ok' ? 'connected' : 'unexpected reply'))
-      .catch(() => setApi('not reachable'))
+    api
+      .campus()
+      .then((data) => {
+        setCampus(data)
+        setFrom(data.default_source)
+        setSource(data.default_source)
+      })
+      .catch((e) => setLoadError(e.message))
   }, [])
 
+  // Clicking a place on the map fills in the active tab's fields.
+  function onPlaceClick(id) {
+    if (tab === 'route') {
+      if (from === null || (from !== null && to !== null)) {
+        setFrom(id)
+        setTo(null)
+      } else {
+        setTo(id)
+      }
+      setRouteResult(null)
+    } else if (tab === 'destinations') {
+      setSource(id)
+    } else {
+      if (source === null) setSource(id)
+      else setTarget(id)
+    }
+  }
+
+  const highlight = useMemo(() => {
+    if (tab === 'route') {
+      return { route: routeResult?.path, selected: [from, to].filter((x) => x !== null) }
+    }
+    if (tab === 'destinations' && destResult) {
+      const max = Math.max(...destResult.times.map((t) => t.minutes ?? 0))
+      const placeColors = {}
+      const placeMinutes = {}
+      for (const t of destResult.times) {
+        placeColors[t.id] = timeColor(t.minutes, max)
+        placeMinutes[t.id] = t.minutes
+      }
+      return { tree: destResult.tree, placeColors, placeMinutes, selected: [source] }
+    }
+    if (tab === 'destinations') return { selected: [source] }
+    return { selected: [source, target].filter((x) => x !== null) }
+  }, [tab, routeResult, destResult, from, to, source, target])
+
+  if (loadError) return <p className="error page">Could not load the campus map: {loadError}</p>
+  if (!campus) return <p className="page">Loading the campus map…</p>
+
   return (
-    <main style={{ fontFamily: 'system-ui, sans-serif', maxWidth: 640, margin: '4rem auto', padding: '0 1rem' }}>
-      <h1>nustpath</h1>
-      <p>Shortest walking routes across NUST H-12, with Dijkstra (heap), Dijkstra (array) and Bellman–Ford.</p>
-      <p>
-        API status: <strong data-testid="api-status">{api}</strong>
-      </p>
-      <p style={{ color: '#666' }}>Placeholder page. Features coming soon.</p>
-    </main>
+    <div className="app">
+      <aside className="sidebar">
+        <header>
+          <h1>nustpath</h1>
+          <p>Shortest walking routes across NUST H-12</p>
+        </header>
+        <nav className="tabs">
+          {TABS.map((t) => (
+            <button key={t.id} type="button" className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}>
+              {t.label}
+            </button>
+          ))}
+        </nav>
+        {tab === 'route' && (
+          <RoutePanel
+            campus={campus}
+            from={from}
+            to={to}
+            setFrom={setFrom}
+            setTo={setTo}
+            result={routeResult}
+            setResult={setRouteResult}
+          />
+        )}
+        {tab === 'destinations' && (
+          <DestinationsPanel
+            campus={campus}
+            source={source}
+            setSource={setSource}
+            result={destResult}
+            setResult={setDestResult}
+          />
+        )}
+        {tab === 'compare' && (
+          <ComparePanel
+            campus={campus}
+            source={source}
+            setSource={setSource}
+            target={target}
+            setTarget={setTarget}
+            result={compareResult}
+            setResult={setCompareResult}
+          />
+        )}
+        <footer className="muted small">
+          Walking speed 1.4 m/s. Dashed lines are paths added by hand where OpenStreetMap is missing them.
+          <br />
+          {campus.credit}
+        </footer>
+      </aside>
+      <main>
+        <CampusMap campus={campus} highlight={highlight} onPlaceClick={onPlaceClick} />
+      </main>
+    </div>
   )
 }
 

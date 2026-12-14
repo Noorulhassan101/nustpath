@@ -9,7 +9,7 @@ import pytest
 from campus import build
 from campus.curation import SMALL_GRAPH_PLACES
 from campus.entrances import ENTRANCES
-from campus.manual_paths import MANUAL_LINKS
+from campus.manual_paths import MANUAL_LINKS, MANUAL_PATHS
 from cli.run_algorithm import main as cli_main
 from core.algorithms import ALGORITHMS
 from core.bellman_ford import bellman_ford
@@ -40,8 +40,8 @@ def places():
 
 
 def test_full_graph_size_and_symmetry(full):
-    assert full.n == 3207
-    assert full.m == 7146
+    assert full.n == 3210  # 3,207 from OSM + 3 hand-added path points
+    assert full.m == 7154
     weights = {(e.u, e.v): e.w for e in full.edges}
     assert all(weights[(e.v, e.u)] == e.w for e in full.edges)  # every walkway is two-way
     assert all(e.w >= 0 for e in full.edges)
@@ -66,7 +66,7 @@ def test_three_algorithms_agree_and_match_networkx_on_campus(full, places, sourc
 def test_cli_runs_on_campus_graph(capsys):
     assert cli_main(["--algorithm", "dijkstra-heap", "--input", str(DATA / "campus_full.txt")]) == 0
     out = capsys.readouterr().out
-    assert "(3207 vertices, 7146 edges)" in out and "Reachable:  3207 of 3207 vertices" in out
+    assert "(3210 vertices, 7154 edges)" in out and "Reachable:  3210 of 3210 vertices" in out
 
 
 # ---------- places, entrances, hand-added links ----------
@@ -76,7 +76,7 @@ def test_places_file(places):
     assert len(places) == 107
     assert {p["category"] for p in places.values()} <= CATEGORIES
     for name, p in places.items():
-        assert 0 <= int(p["vertex"]) < 3207
+        assert 0 <= int(p["vertex"]) < 3207  # places attach only to OSM points
         if name in ENTRANCES:
             assert (float(p["entrance_lat"]), float(p["entrance_lon"])) == pytest.approx(ENTRANCES[name])
         else:
@@ -85,11 +85,21 @@ def test_places_file(places):
 
 def test_manual_links_are_in_the_graph(full):
     manual = rows("campus_manual_edges.csv")
-    assert [m["gap"] for m in manual] == [link[0] for link in MANUAL_LINKS]
+    path_ids = [p[0] for p in MANUAL_PATHS for _ in range(len(p[2]) + 1)]  # n points -> n + 1 pieces
+    assert [m["id"] for m in manual] == [link[0] for link in MANUAL_LINKS] + path_ids
     edges = {(e.u, e.v): e.w for e in full.edges}
     for m in manual:
         a, b, w = int(m["vertex_a"]), int(m["vertex_b"]), float(m["minutes"])
         assert edges[(a, b)] == w and edges[(b, a)] == w
+
+
+def test_hand_added_path_p1_shortens_seecs_to_library(full, places):
+    nodes = rows("campus_nodes.csv")
+    assert [n["osm_node_id"] for n in nodes[3207:]] == ["", "", ""]  # the 3 new points have no OSM id
+    s, t = int(places["SEECS UG Block"]["vertex"]), int(places["NUST Central Library"]["vertex"])
+    r = dijkstra_heap(full, s)
+    assert r.dist[t] == pytest.approx(3.63, abs=0.01)
+    assert {3207, 3208, 3209} <= set(r.path_to(t))
 
 
 # ---------- small place graph ----------
