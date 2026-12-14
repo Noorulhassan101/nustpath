@@ -10,7 +10,8 @@ controlled inputs and applied to walking routes on the NUST H-12 campus, deliver
 website (Flask + React/Vite, hosted on Vercel).
 
 - Proposal: `T3_Project_Proposal.pdf`
-- PRD: https://claude.ai/artifact/JXp8tdrLNgQZM4JBo1KV37 (the source of truth for scope and decisions)
+- PRD: `docs/PRD.md` (the source of truth for scope and decisions)
+- Never create claude.ai artifacts or Claude Docs for this project; documents live as files in the repo.
 
 ## Golden rule: the user decides, the agent proposes
 
