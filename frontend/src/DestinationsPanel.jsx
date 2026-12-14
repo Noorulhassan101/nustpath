@@ -1,7 +1,9 @@
+import { Alert, Button, Card, Group, List, Stack, Text, ThemeIcon } from '@mantine/core'
+import { IconRadar2 } from '@tabler/icons-react'
 import { useState } from 'react'
-import { ALGORITHM_LABELS, api, fmtMinutes, timeColor } from './api'
+import { api, fmtMinutes, timeColor } from './api'
 import PlacePicker from './PlacePicker'
-import { AlgorithmSelect } from './RoutePanel'
+import { AlgorithmSelect, Counts } from './ui'
 
 // F2: walking time from one place to every other place, and the shortest-path tree.
 export default function DestinationsPanel({ campus, source, setSource, result, setResult }) {
@@ -29,41 +31,53 @@ export default function DestinationsPanel({ campus, source, setSource, result, s
   const max = result ? Math.max(...result.times.map((t) => t.minutes ?? 0)) : 0
 
   return (
-    <section>
-      <p className="hint">
-        Colours every place by walking time from the starting place (green near, red far) and draws the shortest-path
-        tree in blue.
-      </p>
-      <PlacePicker label="From" places={campus.places} value={source} onChange={(id) => setSource(id)} />
+    <Stack gap="sm">
+      <Text size="sm" c="dimmed">
+        How far is everything from one place? Every place is coloured by walking time, and the blue lines show the
+        shortest route to each.
+      </Text>
+      <PlacePicker label="From" places={campus.places} value={source} onChange={setSource} />
       <AlgorithmSelect value={algorithm} onChange={setAlgorithm} algorithms={campus.algorithms} />
-      <button type="button" onClick={show} disabled={busy}>
-        {busy ? 'Working…' : 'Show all destinations'}
-      </button>
-      {error && <p className="error">{error}</p>}
+      <Button size="md" leftSection={<IconRadar2 size={20} />} onClick={show} loading={busy}>
+        Show all destinations
+      </Button>
+      {error && <Alert color="red">{error}</Alert>}
       {result && (
-        <div className="result">
-          <h3>From {result.source}</h3>
-          <div className="legend">
-            <span style={{ background: timeColor(0, max) }} /> 0 min
-            <span style={{ background: timeColor(max / 2, max) }} /> {Math.round(max / 2)} min
-            <span style={{ background: timeColor(max, max) }} /> {Math.round(max)} min
-          </div>
-          <p className="muted">Farthest places:</p>
-          <ol className="farthest">
+        <Card className="fade-in">
+          <Text fw={700} mb={6}>
+            From {result.source}
+          </Text>
+          <div className="gradient-bar" />
+          <Group justify="space-between" mb="md">
+            <Text size="xs" c="dimmed">
+              0 min
+            </Text>
+            <Text size="xs" c="dimmed">
+              {Math.round(max / 2)} min
+            </Text>
+            <Text size="xs" c="dimmed">
+              {Math.round(max)} min
+            </Text>
+          </Group>
+          <Text size="sm" fw={600} mb={4}>
+            Farthest places
+          </Text>
+          <List spacing={4} size="sm" mb="md">
             {result.times
               .slice(-5)
               .reverse()
               .map((t) => (
-                <li key={t.id}>
-                  {t.name} <span className="muted">{fmtMinutes(t.minutes)}</span>
-                </li>
+                <List.Item
+                  key={t.id}
+                  icon={<ThemeIcon size={10} radius="xl" style={{ background: timeColor(t.minutes, max) }} />}
+                >
+                  {t.name} <Text span c="dimmed">{fmtMinutes(t.minutes)}</Text>
+                </List.Item>
               ))}
-          </ol>
-          <p className="muted small">
-            {ALGORITHM_LABELS[result.algorithm]} · {result.time_ms.toFixed(2)} ms (single run)
-          </p>
-        </div>
+          </List>
+          <Counts result={result} />
+        </Card>
       )}
-    </section>
+    </Stack>
   )
 }

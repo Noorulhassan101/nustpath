@@ -1,3 +1,5 @@
+import { Alert, Card, List, Paper, SegmentedControl, Select, Stack, Text, ThemeIcon } from '@mantine/core'
+import { IconBulb } from '@tabler/icons-react'
 import { useEffect, useState } from 'react'
 import { api } from './api'
 import { CHARTS, FINDINGS } from './benchmarks'
@@ -20,53 +22,55 @@ export default function BenchmarksPanel({ state, setState }) {
   const env = data?.environment
 
   return (
-    <section>
-      <p className="hint">
-        Results of the benchmark run on a laptop (not this web server): every configuration timed 10 times, median shown.
-      </p>
-      <label className="field">
-        <span>Chart</span>
-        <select value={chartId} onChange={(e) => set({ chartId: e.target.value, family: null })}>
-          {CHARTS.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.title}
-            </option>
-          ))}
-        </select>
-      </label>
+    <Stack gap="sm">
+      <Text size="sm" c="dimmed">
+        Measured on a laptop (not this web server): every configuration timed 10 times, median shown.
+      </Text>
+      <Select
+        label="Chart"
+        allowDeselect={false}
+        value={chartId}
+        onChange={(v) => set({ chartId: v, family: null })}
+        data={CHARTS.map((c) => ({ value: c.id, label: c.title }))}
+      />
       {chart.familySwitch && (
-        <div className="switch">
-          {chart.familySwitch.map((f) => (
-            <button key={f} type="button" className={(family ?? chart.family) === f ? 'active' : ''} onClick={() => set({ family: f })}>
-              {f}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl fullWidth value={family ?? chart.family} onChange={(f) => set({ family: f })} data={chart.familySwitch} />
       )}
-      <p className="explain">{chart.note}</p>
-      {error && <p className="error">{error}</p>}
-      <div className="result">
-        <h3>Main findings</h3>
-        <ol className="findings">
+      <Paper className="explain" radius="md" p="sm">
+        <Text size="sm">{chart.note}</Text>
+      </Paper>
+      {error && <Alert color="red">{error}</Alert>}
+      <Card>
+        <Text fw={700} mb="xs">
+          What we found
+        </Text>
+        <List
+          spacing="xs"
+          size="sm"
+          icon={
+            <ThemeIcon size={20} radius="xl" variant="light">
+              <IconBulb size={13} />
+            </ThemeIcon>
+          }
+        >
           {FINDINGS.map((f) => (
-            <li key={f}>{f}</li>
+            <List.Item key={f}>{f}</List.Item>
           ))}
-        </ol>
-        <p>
-          <strong>Use</strong> the heap version whenever all weights are non-negative, and Bellman–Ford whenever negative
-          weights may appear.
-        </p>
-      </div>
+        </List>
+        <Alert variant="light" color="teal" mt="md" p="xs">
+          <Text size="sm">
+            <b>Use</b> the heap version whenever all weights are non-negative, and Bellman–Ford whenever negative weights
+            may appear.
+          </Text>
+        </Alert>
+      </Card>
       {env && (
-        <div className="result small muted">
-          <h3>How it was measured</h3>
-          <p>
-            {env.processor} ({env.cpu_count} logical CPUs), {env.os}, Python {env.python}. {env.repetitions} timed runs
-            after {env.warmups} warm-ups per configuration; garbage collector paused; only the algorithm call timed. Memory
-            from a separate tracemalloc run. Run on {env.date_utc.slice(0, 10)} in {Math.round(env.total_seconds)} s.
-          </p>
-        </div>
+        <Text size="xs" c="dimmed">
+          <b>How it was measured:</b> {env.processor} ({env.cpu_count} logical CPUs), {env.os}, Python {env.python}.{' '}
+          {env.repetitions} timed runs after {env.warmups} warm-ups per configuration; garbage collector paused; only the
+          algorithm call timed; memory from a separate tracemalloc run. Run on {env.date_utc.slice(0, 10)}.
+        </Text>
       )}
-    </section>
+    </Stack>
   )
 }

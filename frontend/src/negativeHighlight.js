@@ -14,9 +14,9 @@ export function negativeHighlight(state) {
   const lines = []
   if (mode === 'delivery' && routeResult) {
     if (routeResult.bellman_ford.path)
-      lines.push({ key: 'bf', positions: routeResult.bellman_ford.path, style: { color: '#16a34a', weight: 7, opacity: 0.85 }, label: 'Bellman–Ford (correct)' })
+      lines.push({ key: 'bf', animate: true, positions: routeResult.bellman_ford.path, style: { color: '#16a34a', weight: 7, opacity: 0.85 }, label: 'Bellman–Ford (correct)' })
     if (routeResult.dijkstra.path)
-      lines.push({ key: 'dj', positions: routeResult.dijkstra.path, style: { color: '#ea580c', weight: 4, opacity: 1, dashArray: '8 6' }, label: 'Dijkstra (wrong)' })
+      lines.push({ key: 'dj', animate: true, positions: routeResult.dijkstra.path, style: { color: '#ea580c', weight: 4, opacity: 1, dashArray: '8 6' }, label: 'Dijkstra (wrong)' })
   }
   if (mode === 'cycle' && cycleResult?.has_negative_cycle) {
     lines.push({ key: 'cycle', positions: cycleResult.cycle, style: { color: '#dc2626', weight: 8, opacity: 0.8 }, label: `Negative cycle: ${cycleResult.cycle_cost.toFixed(2)} min per lap` })

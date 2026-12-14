@@ -1,6 +1,9 @@
+import { ActionIcon, Alert, Button, Card, Group, Stack, Text, Timeline, Tooltip } from '@mantine/core'
+import { IconArrowsExchange, IconFlag, IconMapPin, IconRoute, IconWalk } from '@tabler/icons-react'
 import { useState } from 'react'
-import { ALGORITHM_LABELS, api, fmtMinutes } from './api'
+import { api } from './api'
 import PlacePicker from './PlacePicker'
+import { AlgorithmSelect, Counts, Stat } from './ui'
 
 // F1: route finder.
 export default function RoutePanel({ campus, from, to, setFrom, setTo, result, setResult }) {
@@ -25,58 +28,54 @@ export default function RoutePanel({ campus, from, to, setFrom, setTo, result, s
     }
   }
 
-  return (
-    <section>
-      <p className="hint">Pick two places from the lists, or click the start and then the destination on the map.</p>
-      <PlacePicker label="From" places={campus.places} value={from} onChange={(id) => setFrom(id)} />
-      <PlacePicker label="To" places={campus.places} value={to} onChange={(id) => setTo(id)} />
-      <AlgorithmSelect value={algorithm} onChange={setAlgorithm} algorithms={campus.algorithms} />
-      <button type="button" onClick={findRoute} disabled={busy}>
-        {busy ? 'Finding…' : 'Find route'}
-      </button>
-      {error && <p className="error">{error}</p>}
-      {result && (
-        <div className="result">
-          <h3>
-            {result.from} → {result.to}
-          </h3>
-          <div className="stats">
-            <div>
-              <strong>{fmtMinutes(result.minutes)}</strong>
-              <span>walking</span>
-            </div>
-            <div>
-              <strong>{result.metres.toLocaleString()} m</strong>
-              <span>distance</span>
-            </div>
-          </div>
-          <p>
-            <span className="muted">Places passed:</span>{' '}
-            {result.places_passed.length ? result.places_passed.join(' → ') : 'none on the way'}
-          </p>
-          <p className="muted small">
-            {ALGORITHM_LABELS[result.algorithm]} · {result.time_ms.toFixed(2)} ms (single run) ·{' '}
-            {Object.entries(result.counts)
-              .map(([k, v]) => `${k.replace('_', ' ')} ${v.toLocaleString()}`)
-              .join(', ')}
-          </p>
-        </div>
-      )}
-    </section>
-  )
-}
+  function swap() {
+    setFrom(to)
+    setTo(from)
+    setResult(null)
+  }
 
-export function AlgorithmSelect({ value, onChange, algorithms }) {
   return (
-    <label className="field">
-      <span>Algorithm</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)}>
-        {algorithms.map((a) => (
-          <option key={a} value={a}>
-            {ALGORITHM_LABELS[a] ?? a}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Stack gap="sm">
+      <Text size="sm" c="dimmed">
+        Pick two places, or click a start and then a destination on the map.
+      </Text>
+      <Group align="flex-end" gap={6} wrap="nowrap">
+        <Stack gap={6} style={{ flex: 1 }}>
+          <PlacePicker label="From" places={campus.places} value={from} onChange={setFrom} color="teal" />
+          <PlacePicker label="To" places={campus.places} value={to} onChange={setTo} color="orange" />
+        </Stack>
+        <Tooltip label="Swap start and destination">
+          <ActionIcon variant="light" size="lg" mb={22} onClick={swap} aria-label="Swap">
+            <IconArrowsExchange size={18} style={{ transform: 'rotate(90deg)' }} />
+          </ActionIcon>
+        </Tooltip>
+      </Group>
+      <AlgorithmSelect value={algorithm} onChange={setAlgorithm} algorithms={campus.algorithms} />
+      <Button size="md" leftSection={<IconRoute size={20} />} onClick={findRoute} loading={busy}>
+        Find route
+      </Button>
+      {error && <Alert color="red">{error}</Alert>}
+      {result && (
+        <Card className="fade-in" padding="md">
+          <Group grow mb="sm">
+            <Stat label="Walking time" value={result.minutes} unit="min" />
+            <Stat label="Distance" value={result.metres} unit="m" digits={0} color="navy" />
+          </Group>
+          <Timeline active={2} bulletSize={22} lineWidth={2} color="teal">
+            <Timeline.Item bullet={<IconMapPin size={13} />} title={result.from} />
+            <Timeline.Item bullet={<IconWalk size={13} />} title="On the way">
+              <Text size="sm" c="dimmed">
+                {result.places_passed.length ? result.places_passed.join(' → ') : 'No other places on the way'}
+              </Text>
+            </Timeline.Item>
+            <Timeline.Item bullet={<IconFlag size={13} />} title={result.to} color="orange" />
+          </Timeline>
+          <Text size="xs" c="dimmed" mt="md" mb={4}>
+            How it was computed (single run):
+          </Text>
+          <Counts result={result} />
+        </Card>
+      )}
+    </Stack>
   )
 }

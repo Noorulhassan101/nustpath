@@ -1,30 +1,46 @@
-import { useId } from 'react'
+import { Select } from '@mantine/core'
+import { IconMapPin } from '@tabler/icons-react'
+import { useMemo } from 'react'
 
-// Searchable place picker: type to filter (browser datalist), or pick a place by clicking it on the map.
-export default function PlacePicker({ label, places, value, onChange }) {
-  const listId = useId()
-  const selected = places.find((p) => p.id === value)
+const GROUPS = {
+  school: 'Schools',
+  office: 'Offices',
+  facility: 'Facilities',
+  hostel: 'Hostels',
+  food: 'Food',
+  gate: 'Gates',
+  sports: 'Sports',
+  landmark: 'Landmarks',
+}
 
-  function handle(text) {
-    const match = places.find((p) => p.name.toLowerCase() === text.trim().toLowerCase())
-    onChange(match ? match.id : null, text)
-  }
-
+// Searchable place picker, grouped by category. Places can also be picked by clicking them on the map.
+export default function PlacePicker({ label, places, value, onChange, color = 'teal', clearable = false, placeholder }) {
+  const data = useMemo(
+    () =>
+      Object.entries(GROUPS)
+        .map(([cat, group]) => ({
+          group,
+          items: places
+            .filter((p) => p.category === cat)
+            .map((p) => ({ value: String(p.id), label: p.name }))
+            .sort((a, b) => a.label.localeCompare(b.label)),
+        }))
+        .filter((g) => g.items.length),
+    [places],
+  )
   return (
-    <label className="field">
-      <span>{label}</span>
-      <input
-        list={listId}
-        defaultValue={selected ? selected.name : ''}
-        key={value ?? 'empty'}
-        placeholder="Type a place or click the map"
-        onChange={(e) => handle(e.target.value)}
-      />
-      <datalist id={listId}>
-        {places.map((p) => (
-          <option key={p.id} value={p.name} />
-        ))}
-      </datalist>
-    </label>
+    <Select
+      label={label}
+      data={data}
+      value={value === null || value === undefined ? null : String(value)}
+      onChange={(v) => onChange(v === null ? null : Number(v))}
+      searchable
+      clearable={clearable}
+      nothingFoundMessage="No place with that name"
+      placeholder={placeholder ?? 'Search or click the map'}
+      leftSection={<IconMapPin size={18} color={`var(--mantine-color-${color}-6)`} />}
+      maxDropdownHeight={320}
+      comboboxProps={{ shadow: 'md', transitionProps: { transition: 'pop', duration: 150 } }}
+    />
   )
 }

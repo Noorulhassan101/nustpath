@@ -1,36 +1,70 @@
+import { Alert, Box, Group, Loader, ScrollArea, Stack, Text, ThemeIcon, Title, Tooltip, UnstyledButton } from '@mantine/core'
+import {
+  IconAlertTriangle,
+  IconBook2,
+  IconChartLine,
+  IconGraph,
+  IconMovie,
+  IconRadar2,
+  IconRoute,
+  IconScale,
+} from '@tabler/icons-react'
 import { useEffect, useMemo, useState } from 'react'
-import { api, timeColor } from './api'
-import CampusMap from './CampusMap'
-import ErrorBoundary from './ErrorBoundary'
 import AnimatePanel from './AnimatePanel'
 import { animateHighlight } from './animateHighlight'
+import { api, timeColor } from './api'
 import BenchmarksPanel from './BenchmarksPanel'
 import BenchmarksView from './BenchmarksView'
+import CampusMap from './CampusMap'
 import ComparePanel from './ComparePanel'
+import DestinationsPanel from './DestinationsPanel'
+import ErrorBoundary from './ErrorBoundary'
 import GraphPanel from './GraphPanel'
 import GraphView from './GraphView'
+import Landing from './Landing'
 import NegativePanel from './NegativePanel'
 import { negativeHighlight } from './negativeHighlight'
-import DestinationsPanel from './DestinationsPanel'
 import RoutePanel from './RoutePanel'
 import TheoryPanel from './TheoryPanel'
 import TheoryView from './TheoryView'
 
 const TABS = [
-  { id: 'route', label: 'Route' },
-  { id: 'destinations', label: 'From one place' },
-  { id: 'compare', label: 'Compare' },
-  { id: 'negative', label: 'Negative weights' },
-  { id: 'animate', label: 'Animate' },
-  { id: 'graph', label: 'Your graph' },
-  { id: 'benchmarks', label: 'Benchmarks' },
-  { id: 'theory', label: 'Theory' },
+  { id: 'route', label: 'Route', icon: IconRoute, title: 'Find a route' },
+  { id: 'destinations', label: 'Explore', icon: IconRadar2, title: 'Everything from one place' },
+  { id: 'compare', label: 'Compare', icon: IconScale, title: 'Compare all three algorithms' },
+  { id: 'negative', label: 'Negative', icon: IconAlertTriangle, title: 'When Dijkstra fails' },
+  { id: 'animate', label: 'Animate', icon: IconMovie, title: 'Watch the algorithms think' },
+  { id: 'graph', label: 'Your graph', icon: IconGraph, title: 'Your own graph' },
+  { id: 'benchmarks', label: 'Benchmarks', icon: IconChartLine, title: 'Benchmark results' },
+  { id: 'theory', label: 'Theory', icon: IconBook2, title: 'How each algorithm works' },
 ]
+const TAB_IDS = TABS.map((t) => t.id)
+
+// Simple hash routing: #/ is the home page, #/app/<tab> opens a tool.
+function readHash() {
+  const m = window.location.hash.match(/^#\/app\/([a-z]+)/)
+  return m && TAB_IDS.includes(m[1]) ? { page: 'app', tab: m[1] } : { page: 'home', tab: 'route' }
+}
+
+function Logo({ onClick, dark = false }) {
+  return (
+    <UnstyledButton onClick={onClick} aria-label="nustpath home">
+      <Group gap={8} wrap="nowrap">
+        <ThemeIcon size={34} radius="md" variant="gradient" gradient={{ from: 'teal.5', to: 'cyan.7', deg: 135 }}>
+          <IconRoute size={20} />
+        </ThemeIcon>
+        <Text fw={800} fz={20} c={dark ? 'white' : 'navy.9'} style={{ letterSpacing: -0.5 }}>
+          nustpath
+        </Text>
+      </Group>
+    </UnstyledButton>
+  )
+}
 
 function App() {
+  const [{ page, tab }, setRoute] = useState(readHash)
   const [campus, setCampus] = useState(null)
   const [loadError, setLoadError] = useState(null)
-  const [tab, setTab] = useState('route')
 
   const [from, setFrom] = useState(null)
   const [to, setTo] = useState(null)
@@ -46,20 +80,34 @@ function App() {
   const [negative, setNegative] = useState({ info: null, mode: 'delivery', from: null, to: null, routeResult: null, cycleResult: null })
 
   useEffect(() => {
+    const onHash = () => setRoute(readHash())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  useEffect(() => {
+    if (page !== 'app' || campus) return
     api
       .campus()
       .then((data) => {
         setCampus(data)
-        setFrom(data.default_source)
-        setSource(data.default_source)
+        setFrom((f) => f ?? data.default_source)
+        setSource((s) => s ?? data.default_source)
       })
       .catch((e) => setLoadError(e.message))
-  }, [])
+  }, [page, campus])
+
+  const openTab = (t) => {
+    window.location.hash = `#/app/${t}`
+  }
+  const goHome = () => {
+    window.location.hash = '#/'
+  }
 
   // Theory page links: open another tab (and pick the algorithm to animate).
-  function goTo(target, algorithm) {
-    if (target === 'animate' && algorithm) setAnimate((s) => ({ ...s, algorithm, anim: null }))
-    setTab(target)
+  function goTo(t, algorithm) {
+    if (t === 'animate' && algorithm) setAnimate((s) => ({ ...s, algorithm, anim: null }))
+    openTab(t)
   }
 
   // Clicking a place on the map fills in the active tab's fields.
@@ -84,9 +132,12 @@ function App() {
     }
   }
 
+  const pinsFor = (a, b) =>
+    [a !== null && a !== undefined && { id: a, kind: 'start' }, b !== null && b !== undefined && { id: b, kind: 'end' }].filter(Boolean)
+
   const highlight = useMemo(() => {
     if (tab === 'route') {
-      return { route: routeResult?.path, selected: [from, to].filter((x) => x !== null) }
+      return { route: routeResult?.path, selected: [from, to].filter((x) => x !== null), pins: pinsFor(from, to), fit: routeResult?.path }
     }
     if (tab === 'destinations' && destResult) {
       const max = Math.max(...destResult.times.map((t) => t.minutes ?? 0))
@@ -96,88 +147,109 @@ function App() {
         placeColors[t.id] = timeColor(t.minutes, max)
         placeMinutes[t.id] = t.minutes
       }
-      return { tree: destResult.tree, placeColors, placeMinutes, selected: [source] }
+      return { tree: destResult.tree, placeColors, placeMinutes, selected: [source], pins: pinsFor(source, null) }
     }
-    if (tab === 'destinations') return { selected: [source] }
-    if (tab === 'negative') return negativeHighlight(negative)
+    if (tab === 'destinations') return { selected: [source], pins: pinsFor(source, null) }
+    if (tab === 'negative') {
+      const h = negativeHighlight(negative)
+      if (negative.mode === 'delivery') {
+        return { ...h, pins: pinsFor(negative.from, negative.to), fit: negative.routeResult?.bellman_ford.path }
+      }
+      return { ...h, fit: negative.cycleResult?.cycle }
+    }
     if (tab === 'animate') return animateHighlight(animate, setAnimate)
-    return { selected: [source, target].filter((x) => x !== null) }
+    return { selected: [source, target].filter((x) => x !== null), pins: pinsFor(source, target) }
   }, [tab, routeResult, destResult, from, to, source, target, negative, animate])
 
-  if (loadError) return <p className="error page">Could not load the campus map: {loadError}</p>
-  if (!campus) return <p className="page">Loading the campus map…</p>
+  if (page === 'home') {
+    return <Landing open={openTab} />
+  }
+
+  const current = TABS.find((t) => t.id === tab)
 
   return (
     <div className="app">
-      <aside className="sidebar">
-        <header>
-          <h1>nustpath</h1>
-          <p>Shortest walking routes across NUST H-12</p>
-        </header>
-        <nav className="tabs">
-          {TABS.map((t) => (
-            <button key={t.id} type="button" className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}>
-              {t.label}
-            </button>
-          ))}
-        </nav>
-        <ErrorBoundary key={tab}>
-        {tab === 'route' && (
-          <RoutePanel
-            campus={campus}
-            from={from}
-            to={to}
-            setFrom={setFrom}
-            setTo={setTo}
-            result={routeResult}
-            setResult={setRouteResult}
-          />
-        )}
-        {tab === 'destinations' && (
-          <DestinationsPanel
-            campus={campus}
-            source={source}
-            setSource={setSource}
-            result={destResult}
-            setResult={setDestResult}
-          />
-        )}
-        {tab === 'negative' && <NegativePanel campus={campus} state={negative} setState={setNegative} />}
-        {tab === 'animate' && <AnimatePanel campus={campus} state={animate} setState={setAnimate} />}
-        {tab === 'theory' && <TheoryPanel state={theory} setState={setTheory} goTo={goTo} />}
-        {tab === 'benchmarks' && <BenchmarksPanel state={bench} setState={setBench} />}
-        {tab === 'graph' && <GraphPanel campus={campus} state={graph} setState={setGraph} />}
-        {tab === 'compare' && (
-          <ComparePanel
-            campus={campus}
-            source={source}
-            setSource={setSource}
-            target={target}
-            setTarget={setTarget}
-            result={compareResult}
-            setResult={setCompareResult}
-          />
-        )}
-        </ErrorBoundary>
-        <footer className="muted small">
-          Walking speed 1.4 m/s. Dashed lines are paths added by hand where OpenStreetMap is missing them.
-          <br />
-          {campus.credit}
-        </footer>
-      </aside>
-      <main>
-        <ErrorBoundary key={tab}>
-        {tab === 'graph' ? (
-          <GraphView graph={graph} />
-        ) : tab === 'benchmarks' ? (
-          <BenchmarksView state={bench} />
-        ) : tab === 'theory' ? (
-          <TheoryView state={theory} />
-        ) : (
-          <CampusMap campus={campus} highlight={highlight} onPlaceClick={onPlaceClick} />
-        )}
-        </ErrorBoundary>
-      </main>
+      <header className="topbar">
+        <Logo onClick={goHome} />
+        <ScrollArea type="never" className="nav-scroll">
+          <Group gap={4} wrap="nowrap" className="nav">
+            {TABS.map((t) => (
+              <Tooltip key={t.id} label={t.title} openDelay={400}>
+                <UnstyledButton className={`nav-item ${t.id === tab ? 'active' : ''}`} onClick={() => openTab(t.id)}>
+                  <t.icon size={18} stroke={1.8} />
+                  <span>{t.label}</span>
+                </UnstyledButton>
+              </Tooltip>
+            ))}
+          </Group>
+        </ScrollArea>
+      </header>
+      <div className="workspace">
+        <aside className="sidebar">
+          <Title order={3} mb="sm" className="panel-title">
+            {current.title}
+          </Title>
+          {loadError && (
+            <Alert color="red" title="Could not load the campus map">
+              {loadError}
+            </Alert>
+          )}
+          {!campus && !loadError && (
+            <Group>
+              <Loader size="sm" /> <Text c="dimmed">Loading the campus…</Text>
+            </Group>
+          )}
+          {campus && (
+            <ErrorBoundary key={tab}>
+              <div className="panel-enter" key={tab}>
+                {tab === 'route' && (
+                  <RoutePanel campus={campus} from={from} to={to} setFrom={setFrom} setTo={setTo} result={routeResult} setResult={setRouteResult} />
+                )}
+                {tab === 'destinations' && (
+                  <DestinationsPanel campus={campus} source={source} setSource={setSource} result={destResult} setResult={setDestResult} />
+                )}
+                {tab === 'compare' && (
+                  <ComparePanel
+                    campus={campus}
+                    source={source}
+                    setSource={setSource}
+                    target={target}
+                    setTarget={setTarget}
+                    result={compareResult}
+                    setResult={setCompareResult}
+                  />
+                )}
+                {tab === 'negative' && <NegativePanel campus={campus} state={negative} setState={setNegative} />}
+                {tab === 'animate' && <AnimatePanel campus={campus} state={animate} setState={setAnimate} />}
+                {tab === 'graph' && <GraphPanel campus={campus} state={graph} setState={setGraph} />}
+                {tab === 'benchmarks' && <BenchmarksPanel state={bench} setState={setBench} />}
+                {tab === 'theory' && <TheoryPanel state={theory} setState={setTheory} goTo={goTo} />}
+              </div>
+            </ErrorBoundary>
+          )}
+          <Stack gap={2} mt="auto" pt="md" className="sidebar-foot">
+            <Text size="xs" c="dimmed">
+              Walking speed 1.4 m/s · dashed lines are paths added by hand where OpenStreetMap misses them
+            </Text>
+            <Text size="xs" c="dimmed">
+              Map data © OpenStreetMap contributors (ODbL) · basemap © CARTO
+            </Text>
+          </Stack>
+        </aside>
+        <Box component="main" className="main-view">
+          <ErrorBoundary key={tab}>
+            {tab === 'graph' ? (
+              <GraphView graph={graph} />
+            ) : tab === 'benchmarks' ? (
+              <BenchmarksView state={bench} />
+            ) : tab === 'theory' ? (
+              <TheoryView state={theory} />
+            ) : campus ? (
+              <CampusMap campus={campus} highlight={highlight} onPlaceClick={onPlaceClick} />
+            ) : null}
+          </ErrorBoundary>
+        </Box>
+      </div>
     </div>
   )
 }
