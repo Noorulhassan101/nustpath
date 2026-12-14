@@ -1,5 +1,6 @@
 /* nustpath design: a navigation app. Navy frame, teal routes, orange destinations. */
 :root {
+  color-scheme: only light;
   --navy: #0b1f3a;
   --navy-2: #132c52;
   --route: #0d9488;
@@ -100,6 +101,11 @@ body {
 .map {
   height: 100%;
   width: 100%;
+}
+
+/* soften the OpenStreetMap tiles so routes, pins and places stand out */
+.map .leaflet-tile-pane {
+  filter: grayscale(0.85) brightness(1.06) contrast(0.9);
 }
 
 .sidebar-foot {
@@ -437,10 +443,7 @@ body {
 }
 
 .accent {
-  background: linear-gradient(90deg, var(--route-glow), #22d3ee);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--route-glow);
 }
 
 .accent-dark {

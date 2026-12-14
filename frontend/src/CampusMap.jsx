@@ -4,10 +4,9 @@ import { CircleMarker, MapContainer, Marker, Polyline, TileLayer, Tooltip, useMa
 import { CATEGORY_COLORS, fmtMinutes } from './api'
 import { COLORS } from './theme'
 
-// Light, minimal basemap (CARTO Positron, OpenStreetMap data) so routes and pins stand out.
-const TILES = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
-const ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+// OpenStreetMap's standard tiles (free, no key), softened with CSS (.map .leaflet-tile-pane) so routes stand out.
+const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 
 // Two short strokes forming an arrowhead at `to`, about 12 m long, drawn as part of the same line.
 function arrowHead(from, to) {
@@ -98,7 +97,7 @@ export default function CampusMap({ campus, highlight, onPlaceClick }) {
 
   return (
     <MapContainer bounds={bounds} boundsOptions={{ padding: [20, 20] }} preferCanvas className="map">
-      <TileLayer url={TILES} attribution={ATTRIBUTION} subdomains="abcd" maxZoom={20} />
+      <TileLayer url={TILES} attribution={ATTRIBUTION} maxZoom={19} />
       <Polyline positions={campus.walkways} pathOptions={{ color: '#64748b', weight: 1.5, opacity: walkwayOpacity }} />
       <Polyline
         positions={campus.manual_links}

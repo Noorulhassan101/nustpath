@@ -232,7 +232,7 @@ function App() {
               Walking speed 1.4 m/s · dashed lines are paths added by hand where OpenStreetMap misses them
             </Text>
             <Text size="xs" c="dimmed">
-              Map data © OpenStreetMap contributors (ODbL) · basemap © CARTO
+              Map data © OpenStreetMap contributors (ODbL)
             </Text>
           </Stack>
         </aside>
