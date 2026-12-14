@@ -150,7 +150,7 @@ export default function Landing({ open }) {
             <Group gap="xl" mt="sm">
               {[
                 ['107', 'campus places'],
-                ['3,210', 'walkway points'],
+                ['3,211', 'walkway points'],
                 ['3', 'algorithms compared'],
               ].map(([n, label]) => (
                 <div key={label}>

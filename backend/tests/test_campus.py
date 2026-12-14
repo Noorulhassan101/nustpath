@@ -40,8 +40,8 @@ def places():
 
 
 def test_full_graph_size_and_symmetry(full):
-    assert full.n == 3210  # 3,207 from OSM + 3 hand-added path points
-    assert full.m == 7154
+    assert full.n == 3211  # 3,207 from OSM + 4 hand-added path points (P1: 3, P2: 1)
+    assert full.m == 7158
     weights = {(e.u, e.v): e.w for e in full.edges}
     assert all(weights[(e.v, e.u)] == e.w for e in full.edges)  # every walkway is two-way
     assert all(e.w >= 0 for e in full.edges)
@@ -66,7 +66,7 @@ def test_three_algorithms_agree_and_match_networkx_on_campus(full, places, sourc
 def test_cli_runs_on_campus_graph(capsys):
     assert cli_main(["--algorithm", "dijkstra-heap", "--input", str(DATA / "campus_full.txt")]) == 0
     out = capsys.readouterr().out
-    assert "(3210 vertices, 7154 edges)" in out and "Reachable:  3210 of 3210 vertices" in out
+    assert "(3211 vertices, 7158 edges)" in out and "Reachable:  3211 of 3211 vertices" in out
 
 
 # ---------- places, entrances, hand-added links ----------
@@ -95,7 +95,7 @@ def test_manual_links_are_in_the_graph(full):
 
 def test_hand_added_path_p1_shortens_seecs_to_library(full, places):
     nodes = rows("campus_nodes.csv")
-    assert [n["osm_node_id"] for n in nodes[3207:]] == ["", "", ""]  # the 3 new points have no OSM id
+    assert [n["osm_node_id"] for n in nodes[3207:]] == ["", "", "", ""]  # hand-added points have no OSM id
     s, t = int(places["SEECS UG Block"]["vertex"]), int(places["NUST Central Library"]["vertex"])
     r = dijkstra_heap(full, s)
     assert r.dist[t] == pytest.approx(3.63, abs=0.01)
@@ -188,3 +188,11 @@ def test_rebuild_gives_identical_files(tmp_path, capsys):
         assert (tmp_path / name).read_bytes().replace(b"\r\n", b"\n") == (DATA / name).read_bytes().replace(
             b"\r\n", b"\n"
         ), name
+
+
+def test_hand_added_path_p2_stairs_to_sports_complex(full, places):
+    """C3 stairs (P2) plus the SEECS shortcut (P1): SEECS UG -> Sports Complex 20.3 -> 7.3 min."""
+    s, t = int(places["SEECS UG Block"]["vertex"]), int(places["Sports Complex"]["vertex"])
+    r = dijkstra_heap(full, s)
+    assert r.dist[t] == pytest.approx(7.30, abs=0.01)
+    assert {3207, 3208, 3209, 3210} <= set(r.path_to(t))  # P1's three points and P2's stairs

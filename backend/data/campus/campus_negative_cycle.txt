@@ -2,7 +2,7 @@
 # Leg cost = walking time - rebate, rebate = 1.5 x walking time.
 # Legs: campus_delivery_legs.csv.
 # Plus a paid return leg SEECS UG Block -> Concordia 2 (C2): a deliberate negative cycle. Vertices as in campus_full.txt. Map data (c) OpenStreetMap contributors, Open Database License (ODbL)
-3210 7160
+3211 7164
 7 6 0.2
 6 7 0.2
 6 5 0.26
@@ -7157,6 +7157,10 @@
 3209 3208 1.21
 3209 2232 0.85
 2232 3209 0.85
+3084 3210 0.45
+3210 3084 0.45
+3210 2373 1.36
+2373 3210 1.36
 360 3060 -1.26
 622 1780 -2.11
 3084 2250 -0.34

@@ -18,3 +18,5 @@ P1,3060,3207,0.61,SEECS stairs -> across the ground -> Central Library
 P1,3207,3208,0.96,SEECS stairs -> across the ground -> Central Library
 P1,3208,3209,1.21,SEECS stairs -> across the ground -> Central Library
 P1,3209,2232,0.85,SEECS stairs -> across the ground -> Central Library
+P2,3084,3210,0.45,C3 -> stairs -> Sports Complex
+P2,3210,2373,1.36,C3 -> stairs -> Sports Complex

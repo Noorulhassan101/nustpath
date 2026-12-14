@@ -337,6 +337,7 @@ Decisions made by Noor in planning on 14 December 2026.
 | 44 | Hand-picked main entrances for 12 key places | Attach at outline centre only |
 | 45 | Small graph: 61 places, Gabriel ("nothing in between") edges, real walking-time weights; used for animations only | k-nearest; all pairs; using it for report tables (up to 8.7 min too long) |
 | 46 | Delivery variant: 5 new one-way delivery legs costing −0.5 × walking time; negative-cycle variant adds a paid return leg SEECS UG → C2 | Negative costs on existing walkway edges (create negative cycles) |
+| 54 | Hand-added path P2 (C3 stairs → Sports Complex, 1 new point); with P1, SEECS → Sports Complex 20.3 → 7.3 min | |
 | 49 | F4: Negative weights tab: Dijkstra (heap) vs Bellman–Ford on the delivery map, paid legs as arrows; loop highlighted on the negative-cycle map | |
 | 50 | F5: Animate tab on the 61-place small graph over the campus map; shared player (play/pause/step/scrub/speed); a sentence per step; JS only replays Python's trace | |
 | 51 | F6: upload or generate (benchmark generators) any graph; hosted limits 2,000 vertices / 20,000 edges; NetworkX spring layout computed in Python; drawn up to 300 vertices, animated up to 200 | Force layout in JavaScript; circle layout |

@@ -7,10 +7,10 @@ Map data © OpenStreetMap contributors, available under the Open Database Licens
 
 ## Summary
 
-The whole H-12 campus is a graph of **3,210 walkway points and 7,154 directed edges**, built from OpenStreetMap
-plus 15 hand-added links, one hand-added path and 12 hand-picked entrances. All three algorithms return identical distances on it, and
+The whole H-12 campus is a graph of **3,211 walkway points and 7,158 directed edges**, built from OpenStreetMap
+plus 15 hand-added links, two hand-added paths and 12 hand-picked entrances. All three algorithms return identical distances on it, and
 they match NetworkX. From SEECS UG Block, the farthest place is the **NUST Creative Learning School, 21 minutes**
-away. The busiest walkway is the north–south corridor **between IGIS and IAEC**, used by 2,253 of the 11,342
+away. The busiest walkway is the north–south corridor **between IGIS and IAEC**, used by 2,166 of the 11,342
 shortest routes between pairs of places.
 
 ## How the graph was built
@@ -22,7 +22,7 @@ shortest routes between pairs of places.
 | Graph | Every path point is a vertex; every segment is two directed edges (walkers ignore car one-way tags); 64 points in 5 small disconnected pieces dropped |
 | Weights | Segment length ÷ (1.4 m/s × 60) = walking minutes, rounded to 2 decimals |
 | Places | 194 named OSM features cleaned to **107 places** (`campus/curation.py`): duplicates merged, parking, landscape and junk dropped |
-| Hand-added links | **15** links OpenStreetMap is missing, plus **1** hand-added path with 3 new points (`campus/manual_paths.py`) |
+| Hand-added links | **15** links OpenStreetMap is missing, plus **2** hand-added paths with 4 new points (`campus/manual_paths.py`) |
 | Entrances | **12** key places attached at their main entrance (`campus/entrances.py`) |
 
 Places by category: 28 schools, 20 hostels, 20 food, 19 sports, 7 facilities, 7 gates, 4 offices, 2 landmarks.
@@ -56,8 +56,10 @@ nearest its door instead of the point nearest the centre of its outline.
 
 After the satellite check, Noor added **path P1**, a shortcut from the top of the SEECS stairs across the ground
 to the Central Library entrance (3 new walkway points, about 304 m in total). SEECS UG → Central Library dropped
-from 6.7 to **3.6 minutes**, and the typical detour from SEECS to **1.42×**. The new points are appended after the
-OSM points (vertices 3,207–3,209), so existing vertex numbers did not change, and no place is attached to them.
+from 6.7 to **3.6 minutes**. Noor then added **path P2**, the stairs from Concordia 3 down to the Sports Complex and
+swimming pool (1 new point). Together with P1, SEECS UG → Sports Complex dropped from 20.3 to **7.3 minutes**, and the
+typical detour from SEECS to **1.41×**. The new points are appended after the OSM points (vertices 3,207–3,210), so
+existing vertex numbers did not change, and no place is attached to them.
 
 Some routes became longer with entrances, and that was the more realistic result. SEECS UG → Central Library
 went from 3.3 to 6.7 minutes because the route ran from the SEECS door (north side) to the Library's main door
@@ -68,10 +70,10 @@ real shortcut.
 
 | File | Vertices | Edges | Use |
 | --- | --- | --- | --- |
-| `campus_full.txt` | 3,210 | 7,154 | Route finder, all-destinations view, report tables, hand-checked routes |
+| `campus_full.txt` | 3,211 | 7,158 | Route finder, all-destinations view, report tables, hand-checked routes |
 | `campus_small.txt` | 61 places | 220 (110 two-way) | Step-by-step animations only |
-| `campus_delivery.txt` | 3,210 | 7,159 | Bellman–Ford on negative weights (F4) |
-| `campus_negative_cycle.txt` | 3,210 | 7,160 | Negative-cycle detection (F4) |
+| `campus_delivery.txt` | 3,211 | 7,163 | Bellman–Ford on negative weights (F4) |
+| `campus_negative_cycle.txt` | 3,211 | 7,164 | Negative-cycle detection (F4) |
 
 Supporting files: `campus_nodes.csv` (coordinates), `campus_places.csv` (places, attachment vertex, entrance),
 `campus_manual_edges.csv`, `campus_small_places.csv`, `campus_delivery_legs.csv`.
@@ -95,7 +97,7 @@ for each delivery. Each delivery leg is a new one-way edge costing walking time 
 | Iqbal Mess → Ghazali Hostel 1 | 3.16 | −1.58 |
 
 Walking back costs at least the full walking time, so no round trip can be negative; Bellman–Ford confirms the
-delivery variant has **no negative cycle**. Dijkstra (both versions) gives wrong answers on it for **1,285**
+delivery variant has **no negative cycle**. Dijkstra (both versions) gives wrong answers on it for **1,274**
 place-to-place routes, by up to 1.8 minutes; for example, Zainab Hostel → Ghazali Hostel 2: Dijkstra 17.69 min,
 correct 15.89 min. The negative-cycle variant adds a paid return leg SEECS UG Block → C2 (−1.26), so
 C2 → SEECS → C2 costs −2.52; Bellman–Ford detects this cycle.
@@ -112,22 +114,21 @@ one could be walked back and forth for profit, which is itself a negative cycle.
 | Place | Walking time | Route | Straight line |
 | --- | --- | --- | --- |
 | NUST Creative Learning School | 21.2 min | 1,778 m | 1,137 m |
-| Gym and Badminton Court | 20.4 min | 1,716 m | 392 m |
-| Sports Complex | 20.3 min | 1,705 m | 507 m |
-| Skating Rink | 17.9 min | 1,498 m | 528 m |
 | Entrance Cafe | 17.1 min | 1,439 m | 1,125 m |
 | Gate 1 (Main Gate) | 16.3 min | 1,373 m | 1,106 m |
 | SNS New Building | 16.2 min | 1,364 m | 804 m |
 | Gate 10 | 16.1 min | 1,348 m | 1,144 m |
 | SCME Canteen | 15.9 min | 1,334 m | 855 m |
-| NUST Saddle Club | 15.8 min | 1,331 m | 577 m |
+| NUST Saddle Club | 15.6 min | 1,308 m | 577 m |
+| Isra Apartments | 15.4 min | 1,289 m | 814 m |
+| Central Masjid | 14.1 min | 1,182 m | 499 m |
+| School of Health Sciences | 13.9 min | 1,169 m | 796 m |
 
 All places: `data/campus/analysis/farthest_from_seecs.csv`.
 
-The sports area (Gym, Sports Complex, Skating Rink) is only 400–530 m from SEECS in a straight line but about
-20 minutes on foot, 3–4× the straight line. The nearest connection (gap G2, behind the swimming pool) was judged
-not walkable, so routes go around. If a real path exists there, these times would drop sharply; it is the first
-place to check on the ground.
+The farthest places are now the genuinely distant ones: the Creative Learning School and the north-east gates and
+cafés, all 1.1 km or more in a straight line. The sports area (Sports Complex, Gym and Badminton Court), which was
+20 minutes away before paths P1 and P2 (3–4× its straight-line distance), is now 7–8 minutes from SEECS.
 
 ### Busiest walkways
 
@@ -136,16 +137,16 @@ once per route that uses it. One segment per 60 m area is listed.
 
 | Routes | Walkway near |
 | --- | --- |
-| 2,253 | IGIS / IAEC |
-| 2,160 | Faculty Lounge / Ibrahim Mess |
-| 1,783 | SEECS UG Block / Gate 16 |
-| 1,783 | SEECS UG Block / NUST Lake |
-| 1,783 | NUST Lake / Bhittai Mess |
-| 1,720 | C3 / NUST Main Office |
-| 1,720 | NUST Auditorium / NUST Main Office |
-| 1,676 | IAEC / Concordia 2 |
+| 2,166 | IGIS / IAEC |
+| 2,079 | Faculty Lounge / Ibrahim Mess |
+| 1,682 | IAEC / Concordia 2 |
+| 1,680 | C3 / NUST Main Office |
+| 1,680 | NUST Auditorium / NUST Main Office |
 | 1,640 | IAEC / RIMMS |
-| 1,619 | Boys Salon / Jango |
+| 1,562 | SEECS UG Block / Gate 16 |
+| 1,562 | SEECS UG Block / NUST Lake |
+| 1,562 | NUST Lake / Bhittai Mess |
+| 1,394 | Fatima II Hostel / Fatima I Hostel |
 
 Two corridors carry most routes: the north–south walkway through the middle of campus (IGIS – IAEC – Concordia 2)
 and the walkway from SEECS south past NUST Lake to the hostels (Bhittai Mess, Jango). Both link the academic

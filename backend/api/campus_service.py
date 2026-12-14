@@ -16,7 +16,7 @@ from core.result import SSSPResult
 DATA_DIR = Path(__file__).resolve().parent.parent / "data" / "campus"
 DEFAULT_SOURCE = "SEECS UG Block"
 # Bellman-Ford does at most V x E relaxations. Refuse graphs beyond this on the hosted site, so a request
-# cannot run for minutes. The campus graph is 3,210 x 7,154 = 23.0 million (about 60 ms in practice).
+# cannot run for minutes. The campus graph is 3,211 x 7,158 = 23.0 million (about 60 ms in practice).
 MAX_BELLMAN_FORD_WORK = 50_000_000
 
 

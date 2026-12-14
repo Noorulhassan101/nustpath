@@ -53,4 +53,16 @@ MANUAL_PATHS: list[tuple[str, int, list[tuple[float, float]], int, str]] = [
         11242321163,  # where NUST Central Library attaches to the map
         "SEECS stairs -> across the ground -> Central Library",
     ),
+    (
+        "P2",
+        12815167184,  # where Concordia 3 (C3) attaches to the map
+        [
+            (
+                33.64199012639259,
+                72.99430489443182,
+            ),  # stairs from C3 down to the Sports Complex / swimming pool
+        ],
+        11242396770,  # where the Sports Complex entrance attaches to the map
+        "C3 -> stairs -> Sports Complex",
+    ),
 ]

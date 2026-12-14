@@ -30,9 +30,9 @@ def test_campus_data():
     assert code == 200
     assert len(data["places"]) == 107
     assert data["default_source"] == SEECS
-    assert data["graph"] == {"vertices": 3210, "edges": 7154}
-    assert len(data["walkways"]) + len(data["manual_links"]) == 7154 // 2
-    assert len(data["manual_links"]) == 19  # 15 links + 4 pieces of path P1
+    assert data["graph"] == {"vertices": 3211, "edges": 7158}
+    assert len(data["walkways"]) + len(data["manual_links"]) == 7158 // 2
+    assert len(data["manual_links"]) == 21  # 15 links + 4 pieces of P1 + 2 of P2
     assert data["algorithms"] == list(ALGORITHMS)
     assert "OpenStreetMap" in data["credit"]
     json.dumps(data, allow_nan=False)  # valid JSON: no Infinity/NaN

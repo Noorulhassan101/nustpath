@@ -1,14 +1,11 @@
 place,category,walk_minutes,route_metres,straight_metres
 NUST Creative Learning School,school,21.2,1778,1137
-Gym and Badminton Court,sports,20.42,1716,392
-Sports Complex,sports,20.27,1705,507
-Skating Rink,sports,17.85,1498,528
 Entrance Cafe,food,17.14,1439,1125
 Gate 1 (Main Gate),gate,16.34,1373,1106
 SNS New Building,school,16.19,1364,804
 Gate 10,gate,16.07,1348,1144
 SCME Canteen,food,15.9,1334,855
-NUST Saddle Club,sports,15.82,1331,577
+NUST Saddle Club,sports,15.61,1308,577
 Isra Apartments,hostel,15.37,1289,814
 Central Masjid,facility,14.09,1182,499
 School of Health Sciences,school,13.87,1169,796
@@ -26,6 +23,7 @@ SMME,school,12.49,1051,668
 Gate 2,gate,12.34,1048,997
 NUST Medical Center,facility,11.19,937,732
 SCME,school,11.06,927,808
+Skating Rink,sports,10.69,896,528
 Iqra Apartments,hostel,10.58,889,584
 Exam Center,office,10.09,848,613
 West Gate,gate,10.01,838,716
@@ -61,6 +59,7 @@ NIT,school,8.1,679,554
 USPCAS-E,school,7.99,671,552
 Boys Salon,facility,7.99,672,357
 Concordia 1 (C1),food,7.94,668,476
+Gym and Badminton Court,sports,7.62,638,392
 Jango,food,7.61,640,377
 Retro Cafe,food,7.61,640,375
 S3H,school,7.6,639,344
@@ -69,6 +68,7 @@ Admin Office,office,7.4,623,573
 Lawn Tennis Court,sports,7.38,617,597
 Sir Syed Mess,food,7.33,617,330
 Liaquat Hostel,hostel,7.32,616,328
+Sports Complex,sports,7.3,611,507
 SADA,school,7.17,604,440
 NUST Auditorium,facility,7.03,588,305
 Bhittai Mess,food,7.01,589,269
