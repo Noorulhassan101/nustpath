@@ -94,6 +94,20 @@ python -m benchmarks.plots        # figures from results.json
 Results: `backend/benchmarks/results/results.csv`, `results.json` (with machine, versions, seeds) and
 `plots/`. Summary and analysis: `docs/benchmarks.md`.
 
+## Campus map data
+
+```bash
+cd backend
+python -m campus.fetch_osm   # only to refresh the raw OpenStreetMap snapshot (normally never)
+python -m campus.build       # graph files in data/campus/ from the saved snapshot
+python -m campus.analysis    # farthest places from SEECS, busiest walkways, figure
+run_algorithm --algorithm dijkstra-heap --input data/campus/campus_full.txt
+```
+
+Editable inputs: `campus/curation.py` (places), `campus/manual_paths.py` (hand-added links),
+`campus/entrances.py` (entrances), `campus/variants.py` (delivery legs). Write-up: `docs/campus.md`.
+Map data © OpenStreetMap contributors (ODbL).
+
 ## Tests
 
 ```bash
