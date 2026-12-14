@@ -161,7 +161,7 @@ blocks with the hostels and messes.
 | Delivery variant: no negative cycle; Bellman–Ford matches NetworkX | Yes |
 | Negative-cycle variant: cycle detected and verified negative | Yes |
 | Rebuilding from the snapshot gives identical files | Yes (pytest) |
-| 3 routes and ~10 places checked against satellite view | In progress (Noor); SEECS → Library led to path P1 |
+| 3 routes and 10 places checked against satellite view | Done (Noor, 15 Dec 2026): 3 routes good after adding path P1 (SEECS → Library); all 10 entrance places correct |
 
 ## Limitations
 
