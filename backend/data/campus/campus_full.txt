@@ -1,9 +1,9 @@
 # NUST H-12 campus walkway network: every OpenStreetMap path point is a vertex.
-# Includes 15 hand-added links OSM is missing (campus_manual_edges.csv).
+# Includes 19 hand-added edges where OSM is missing paths (campus_manual_edges.csv).
 # Weights are walking minutes at 1.4 m/s; every path is two-way.
 # Vertex coordinates: campus_nodes.csv. Places: campus_places.csv.
 # Map data (c) OpenStreetMap contributors, Open Database License (ODbL)
-3207 7146
+3210 7154
 7 6 0.2
 6 7 0.2
 6 5 0.26
@@ -7150,3 +7150,11 @@
 803 179 0.29
 582 766 0.4
 766 582 0.4
+3060 3207 0.61
+3207 3060 0.61
+3207 3208 0.96
+3208 3207 0.96
+3208 3209 1.21
+3209 3208 1.21
+3209 2232 0.85
+2232 3209 0.85

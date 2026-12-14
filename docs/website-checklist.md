@@ -27,7 +27,7 @@ Last full run: 15 December 2026, preview of the website-core branch (Noor): F1â€
 ## F2 All destinations from one place
 
 - [ ] From SEECS UG Block, Show all destinations: places coloured green (near) to red (far), blue shortest-path tree
-- [ ] Farthest place: NUST Creative Learning School, about 23 minutes
+- [ ] Farthest place: NUST Creative Learning School, about 21 minutes
 - [ ] Hovering a place shows its walking time
 - [ ] Clicking another place on the map, then Show all destinations: colours change to the new start
 

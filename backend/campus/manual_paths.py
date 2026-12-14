@@ -36,3 +36,21 @@ MANUAL_LINKS: list[tuple[str, int, int, float, str]] = [
     ),
     ("G19", 2200153488, 2201280486, 1.0, "between footpaths between Concordia 1 and Coffee Lounge"),
 ]
+
+# Hand-added paths with their own new walkway points (Noor, 15 December 2026, from campus knowledge and
+# Google Maps satellite view). Each entry: (id, OSM node it starts from, [(lat, lon) points in walking order],
+# OSM node it ends at, note). The new points are appended after the OSM vertices, so existing vertex ids
+# never change, and places are never attached to them. Each piece's time is its straight length at 1.4 m/s.
+MANUAL_PATHS: list[tuple[str, int, list[tuple[float, float]], int, str]] = [
+    (
+        "P1",
+        12815119465,  # where SEECS UG Block attaches to the map
+        [
+            (33.642600334261175, 72.99039341333112),  # top of the stairs at SEECS
+            (33.64258693647258, 72.99126513128196),  # across the ground
+            (33.6420956827849, 72.99218781120531),  # turn towards the Library entrance
+        ],
+        11242321163,  # where NUST Central Library attaches to the map
+        "SEECS stairs -> across the ground -> Central Library",
+    ),
+]

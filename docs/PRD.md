@@ -337,5 +337,6 @@ Decisions made by Noor in planning on 14 December 2026.
 | 44 | Hand-picked main entrances for 12 key places | Attach at outline centre only |
 | 45 | Small graph: 61 places, Gabriel ("nothing in between") edges, real walking-time weights; used for animations only | k-nearest; all pairs; using it for report tables (up to 8.7 min too long) |
 | 46 | Delivery variant: 5 new one-way delivery legs costing −0.5 × walking time; negative-cycle variant adds a paid return leg SEECS UG → C2 | Negative costs on existing walkway edges (create negative cycles) |
+| 48 | Hand-added path P1 (SEECS stairs → ground → Central Library, 3 new points appended after the OSM points) from Noor's satellite check | Nearest-walkway joins (barely shortened the route) |
 | 47 | Case-study analysis: farthest places from SEECS UG and busiest walkways over all 11,342 place pairs | |
 | 35 | Step traces from separate traced copies (`core/trace.py`), tested to match the real algorithms; change-only steps `[vertex, new_dist, new_pred]` | Trace flag inside real algorithms (+18% dense); full snapshots (431 KB vs 10 KB); every-event traces |

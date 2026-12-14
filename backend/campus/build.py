@@ -31,7 +31,7 @@ from pathlib import Path
 
 from campus.curation import PLACES, SMALL_GRAPH_PLACES
 from campus.entrances import ENTRANCES
-from campus.manual_paths import MANUAL_LINKS
+from campus.manual_paths import MANUAL_LINKS, MANUAL_PATHS
 from campus.variants import CYCLE_LEG, DELIVERY_LEGS, REBATE_FACTOR
 from core.bellman_ford import bellman_ford
 from core.dijkstra_heap import dijkstra_heap
@@ -90,13 +90,17 @@ def feature_position(el: dict) -> tuple[float, float] | None:
 class Network:
     graph: Graph
     coords: list[tuple[float, float]]  # vertex id -> (lat, lon)
-    osm_ids: list[int]  # vertex id -> OSM node id
+    osm_ids: list[int | None]  # vertex id -> OSM node id (None for hand-added path points)
     dropped_points: int
-    manual_edges: list[tuple[str, int, int, float, str]]  # (gap id, vertex, vertex, minutes, note)
+    manual_edges: list[tuple[str, int, int, float, str]]  # (link or path id, vertex, vertex, minutes, note)
+    osm_vertex_count: int  # vertices 0 .. osm_vertex_count-1 come from OSM; places attach only to these
 
 
 def build_network(
-    elements: list[dict], polygon: list[tuple[float, float]], manual_links=MANUAL_LINKS
+    elements: list[dict],
+    polygon: list[tuple[float, float]],
+    manual_links=MANUAL_LINKS,
+    manual_paths=MANUAL_PATHS,
 ) -> Network:
     coord: dict[int, tuple[float, float]] = {}
     segments: list[tuple[int, int]] = []
@@ -150,8 +154,27 @@ def build_network(
         edges.append(Edge(vid[a], vid[b], w))
         edges.append(Edge(vid[b], vid[a], w))
         manual_edges.append((gap, vid[a], vid[b], w, note))
-    graph = Graph(len(osm_ids), edges)
-    return Network(graph, [coord[o] for o in osm_ids], osm_ids, len(coord) - len(best), manual_edges)
+
+    coords = [coord[o] for o in osm_ids]
+    ids: list[int | None] = list(osm_ids)
+    for path_id, start, points, end, note in manual_paths:
+        for n in (start, end):
+            if n not in vid:
+                raise ValueError(f"manual path {path_id}: OSM node {n} is not on the campus walkway network")
+        chain = [vid[start]]
+        for lat, lon in points:  # new walkway points, appended after the OSM vertices
+            chain.append(len(coords))
+            coords.append((lat, lon))
+            ids.append(None)
+        chain.append(vid[end])
+        for a, b in zip(chain, chain[1:], strict=False):
+            w = minutes(haversine_m(coords[a], coords[b]))
+            edges.append(Edge(a, b, w))
+            edges.append(Edge(b, a, w))
+            manual_edges.append((path_id, a, b, w, note))
+
+    graph = Graph(len(coords), edges)
+    return Network(graph, coords, ids, len(coord) - len(best), manual_edges, len(osm_ids))
 
 
 # ---------- places ----------
@@ -215,7 +238,7 @@ def build_places(
         el, pos = min(matches, key=rank)
         used.update(id(m[0]) for m in matches)
         entrance = entrances.get(name)
-        v, d = nearest_vertex(entrance or pos, network.coords)
+        v, d = nearest_vertex(entrance or pos, network.coords[: network.osm_vertex_count])
         refs = ";".join(f"{m[0]['type'][0]}{m[0]['id']}" for m in matches)
         places.append(
             Place(
@@ -325,7 +348,8 @@ def write_outputs(network: Network, places: list[Place], out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     comment = (
         "NUST H-12 campus walkway network: every OpenStreetMap path point is a vertex.\n"
-        f"Includes {len(network.manual_edges)} hand-added links OSM is missing (campus_manual_edges.csv).\n"
+        f"Includes {len(network.manual_edges)} hand-added edges where OSM is missing paths "
+        "(campus_manual_edges.csv).\n"
         f"Weights are walking minutes at {WALKING_SPEED_MPS} m/s; every path is two-way.\n"
         "Vertex coordinates: campus_nodes.csv. Places: campus_places.csv.\n"
         f"{CREDIT}"
@@ -338,7 +362,7 @@ def write_outputs(network: Network, places: list[Place], out_dir: Path) -> None:
             w.writerow([v, lat, lon, osm])
     with open(out_dir / "campus_manual_edges.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, lineterminator="\n")
-        w.writerow(["gap", "vertex_a", "vertex_b", "minutes", "note"])
+        w.writerow(["id", "vertex_a", "vertex_b", "minutes", "note"])
         w.writerows(network.manual_edges)
     with open(out_dir / "campus_places.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, lineterminator="\n")
@@ -441,7 +465,10 @@ def main(argv: list[str] | None = None) -> int:
         f"Full graph: {g.n} vertices, {g.m} directed edges "
         f"({network.dropped_points} disconnected points dropped)"
     )
-    print(f"Hand-added links: {len(network.manual_edges)} ({2 * len(network.manual_edges)} directed edges)")
+    print(
+        f"Hand-added: {len(network.manual_edges)} edges ({2 * len(network.manual_edges)} directed), "
+        f"{g.n - network.osm_vertex_count} new walkway points"
+    )
     print(f"Places: {len(places)} kept")
     far = [p for p in places if p.snap_m > 75]
     if far:

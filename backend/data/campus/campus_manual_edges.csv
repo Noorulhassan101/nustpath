@@ -1,4 +1,4 @@
-gap,vertex_a,vertex_b,minutes,note
+id,vertex_a,vertex_b,minutes,note
 G1,2689,2902,0.38,paved area east of the School of Health Sciences
 G3,1482,2227,0.54,around the south tip of the NUST Main Office (HQ) building
 G4,1195,1595,0.21,crossing at the road junction outside Gate 1
@@ -14,3 +14,7 @@ G16,104,755,0.21,from Indus Loop onto the footpath beside it near ASAB
 G17,1020,1051,0.18,from the street into the O/P/Q block of the Isra Apartments
 G18,179,803,0.29,from the main road onto the footpath between Sports Complex and NUST Villas
 G19,582,766,0.4,between footpaths between Concordia 1 and Coffee Lounge
+P1,3060,3207,0.61,SEECS stairs -> across the ground -> Central Library
+P1,3207,3208,0.96,SEECS stairs -> across the ground -> Central Library
+P1,3208,3209,1.21,SEECS stairs -> across the ground -> Central Library
+P1,3209,2232,0.85,SEECS stairs -> across the ground -> Central Library

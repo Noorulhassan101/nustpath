@@ -1,37 +1,32 @@
 place,category,walk_minutes,route_metres,straight_metres
-NUST Creative Learning School,school,23.11,1917,1137
+NUST Creative Learning School,school,21.2,1778,1137
 Gym and Badminton Court,sports,20.42,1716,392
 Sports Complex,sports,20.27,1705,507
-Skating Rink,sports,19.76,1637,528
-Gate 10,gate,17.98,1487,1144
-Isra Apartments,hostel,17.28,1428,814
+Skating Rink,sports,17.85,1498,528
 Entrance Cafe,food,17.14,1439,1125
 Gate 1 (Main Gate),gate,16.34,1373,1106
 SNS New Building,school,16.19,1364,804
-Central Masjid,facility,16.0,1321,499
+Gate 10,gate,16.07,1348,1144
 SCME Canteen,food,15.9,1334,855
 NUST Saddle Club,sports,15.82,1331,577
-CEMTECH,school,15.3,1262,941
-NUST Villas,hostel,15.05,1241,716
-SINES,school,14.91,1252,824
-NSTP Cafe,food,14.78,1242,772
+Isra Apartments,hostel,15.37,1289,814
+Central Masjid,facility,14.09,1182,499
 School of Health Sciences,school,13.87,1169,796
 Medical School,school,13.87,1169,825
 SNS Ground,sports,13.82,1163,631
+SINES,school,13.74,1152,824
+NSTP Cafe,food,13.61,1142,772
 C4 Cafe,food,13.55,1139,730
+CEMTECH,school,13.39,1123,941
 SMME Workshop,school,13.36,1125,670
-NUST Medical Center,facility,13.1,1076,732
+NUST Villas,hostel,13.14,1102,716
 SNS Old Building,school,12.59,1059,597
 NUST Science and Technology Park (NSTP),school,12.55,1055,724
 SMME,school,12.49,1051,668
 Gate 2,gate,12.34,1048,997
-Khadija Hostel,hostel,11.15,913,500
+NUST Medical Center,facility,11.19,937,732
 SCME,school,11.06,927,808
 Iqra Apartments,hostel,10.58,889,584
-Ayesha Hostel,hostel,10.3,865,499
-Rector House,office,10.27,838,496
-Amna Hostel,hostel,10.25,837,498
-Maryam Mess,food,10.25,837,450
 Exam Center,office,10.09,848,613
 West Gate,gate,10.01,838,716
 Hajveri Hostel,hostel,9.97,840,520
@@ -44,9 +39,10 @@ Squash Court,sports,9.52,800,329
 Zainab Hostel,hostel,9.47,795,514
 Razi Playground,sports,9.33,786,469
 Zakariya Hostel,hostel,9.31,784,513
+Khadija Hostel,hostel,9.24,774,500
 HBL Cricket Ground,sports,9.16,766,712
+Ayesha Hostel,hostel,9.15,767,499
 NUST Old Gym,sports,9.07,761,407
-NUST Auditorium,facility,8.94,727,305
 Ghazali Hostel 1,hostel,8.5,715,321
 NICE Ground,sports,8.49,711,434
 Coffee Lounge,food,8.46,711,599
@@ -54,6 +50,9 @@ Shawarma Ladz,food,8.46,711,618
 Iqbal Mess,food,8.42,708,415
 Rehmat Hostel,hostel,8.4,706,420
 Razi Hostel,hostel,8.39,706,428
+Rector House,office,8.36,699,496
+Amna Hostel,hostel,8.34,698,498
+Maryam Mess,food,8.34,698,450
 NUST Football Ground,sports,8.28,708,699
 ASAB,school,8.27,695,515
 IESE,school,8.17,686,635
@@ -67,19 +66,15 @@ Retro Cafe,food,7.61,640,375
 S3H,school,7.6,639,344
 Fatima II Hostel,hostel,7.54,635,365
 Admin Office,office,7.4,623,573
-Concordia 3 (C3) / South Edge Cafe,food,7.4,598,339
-Swimming Pool,sports,7.4,598,404
-Central Library Cafe,food,7.38,595,145
 Lawn Tennis Court,sports,7.38,617,597
 Sir Syed Mess,food,7.33,617,330
 Liaquat Hostel,hostel,7.32,616,328
-NUST Main Office,office,7.27,587,264
 SADA,school,7.17,604,440
+NUST Auditorium,facility,7.03,588,305
 Bhittai Mess,food,7.01,589,269
 Habib Bank Limited,facility,6.99,584,516
 Rumi Hostel II,hostel,6.98,585,425
 Iqbal Square,landmark,6.73,574,567
-NUST Central Library,facility,6.66,536,206
 Rumi Hostel I,hostel,6.64,556,425
 NUST Lake,landmark,6.63,558,229
 Fatima III Hostel,hostel,6.38,534,443
@@ -92,14 +87,19 @@ Corn Khoka,food,5.81,490,446
 Masjid-e-Rehmat,facility,5.57,465,458
 Gate 15,gate,5.57,467,424
 CIPS,school,5.51,464,454
+Concordia 3 (C3) / South Edge Cafe,food,5.49,459,339
+Swimming Pool,sports,5.49,459,404
 Faculty Lounge,food,5.42,457,391
 NUST Business School (NBS),school,5.41,454,232
+NUST Main Office,office,5.36,448,264
 IGIS Ground,sports,5.29,444,280
 Ibrahim Mess,food,5.02,422,387
 RIMMS,school,4.42,370,382
 IGIS,school,4.36,366,354
+Central Library Cafe,food,4.35,363,145
 IAEC,school,4.02,336,312
 NUST Law School,school,3.8,314,264
+NUST Central Library,facility,3.63,305,206
 NUST Convocation Ground,sports,3.5,291,197
 Concordia 2 (C2),food,2.52,212,220
 Gate 16,gate,1.66,140,156
