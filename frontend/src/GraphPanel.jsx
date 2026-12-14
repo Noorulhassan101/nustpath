@@ -114,7 +114,7 @@ export default function GraphPanel({ campus, state, setState }) {
                 )}
                 <NumberInput label="Seed" value={gen.seed} onChange={(v) => setGen({ ...gen, seed: v })} />
               </Group>
-              <Button variant="light" onClick={generate} loading={busy}>
+              <Button onClick={generate} loading={busy}>
                 Generate
               </Button>
             </Stack>
@@ -157,7 +157,7 @@ export default function GraphPanel({ campus, state, setState }) {
               <Button leftSection={<IconPlayerPlay size={18} />} onClick={run} loading={busy}>
                 Run
               </Button>
-              <Button variant="light" leftSection={<IconMovie size={18} />} onClick={animate} disabled={busy || !info.can_animate || !info.drawn}>
+              <Button color="sky" leftSection={<IconMovie size={18} />} onClick={animate} disabled={busy || !info.can_animate || !info.drawn}>
                 Animate
               </Button>
             </Group>

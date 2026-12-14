@@ -143,7 +143,7 @@ export default function Landing({ open }) {
               <Button size="lg" rightSection={<IconArrowRight size={20} />} onClick={() => open('route')}>
                 Find a route
               </Button>
-              <Button size="lg" variant="outline" color="nust" leftSection={<IconMovie size={20} />} onClick={() => open('animate')}>
+              <Button size="lg" color="sky" leftSection={<IconMovie size={20} />} onClick={() => open('animate')}>
                 See how it works
               </Button>
             </Group>
@@ -211,7 +211,7 @@ export default function Landing({ open }) {
             ))}
           </SimpleGrid>
           <Group justify="center" mt={36}>
-            <Button size="md" variant="light" rightSection={<IconArrowRight size={18} />} onClick={() => open('benchmarks')}>
+            <Button size="md" rightSection={<IconArrowRight size={18} />} onClick={() => open('benchmarks')}>
               See the benchmark results
             </Button>
           </Group>
@@ -222,7 +222,7 @@ export default function Landing({ open }) {
         <Container size="xl">
           <Group justify="space-between">
             <Text size="sm" c="gray.4">
-              nustpath · CS-251 Design and Analysis of Algorithms, NUST SEECS · Fall 2026
+              nustpath · Shortest walking routes across NUST H-12
             </Text>
             <Text size="sm" c="gray.5">
               Map data © OpenStreetMap contributors (ODbL)

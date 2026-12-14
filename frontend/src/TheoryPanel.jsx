@@ -41,14 +41,14 @@ export default function TheoryPanel({ state, setState, goTo }) {
         <Text size="sm">{t.avoid}</Text>
       </Card>
       <Stack gap={6}>
-        <Button variant="light" leftSection={<IconMovie size={18} />} onClick={() => goTo('animate', t.id)}>
+        <Button leftSection={<IconMovie size={18} />} onClick={() => goTo('animate', t.id)}>
           Animate {t.label} on the campus
         </Button>
-        <Button variant="light" color="navy" leftSection={<IconChartLine size={18} />} onClick={() => goTo('benchmarks')}>
+        <Button color="sky" leftSection={<IconChartLine size={18} />} onClick={() => goTo('benchmarks')}>
           Benchmark results
         </Button>
         {t.id === 'bellman-ford' && (
-          <Button variant="light" color="red" leftSection={<IconAlertTriangle size={18} />} onClick={() => goTo('negative')}>
+          <Button color="red" leftSection={<IconAlertTriangle size={18} />} onClick={() => goTo('negative')}>
             Negative weights demo
           </Button>
         )}

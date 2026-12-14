@@ -45,7 +45,7 @@ export default function RoutePanel({ campus, from, to, setFrom, setTo, result, s
           <PlacePicker label="To" places={campus.places} value={to} onChange={setTo} color="gold" />
         </Stack>
         <Tooltip label="Swap start and destination">
-          <ActionIcon variant="light" size="lg" mb={22} onClick={swap} aria-label="Swap">
+          <ActionIcon variant="filled" size="lg" mb={22} onClick={swap} aria-label="Swap">
             <IconArrowsExchange size={18} style={{ transform: 'rotate(90deg)' }} />
           </ActionIcon>
         </Tooltip>
