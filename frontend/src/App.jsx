@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api, timeColor } from './api'
 import CampusMap from './CampusMap'
+import ErrorBoundary from './ErrorBoundary'
 import AnimatePanel from './AnimatePanel'
 import { animateHighlight } from './animateHighlight'
 import ComparePanel from './ComparePanel'
@@ -106,6 +107,7 @@ function App() {
             </button>
           ))}
         </nav>
+        <ErrorBoundary key={tab}>
         {tab === 'route' && (
           <RoutePanel
             campus={campus}
@@ -140,6 +142,7 @@ function App() {
             setResult={setCompareResult}
           />
         )}
+        </ErrorBoundary>
         <footer className="muted small">
           Walking speed 1.4 m/s. Dashed lines are paths added by hand where OpenStreetMap is missing them.
           <br />
@@ -147,11 +150,13 @@ function App() {
         </footer>
       </aside>
       <main>
+        <ErrorBoundary key={tab}>
         {tab === 'graph' ? (
           <GraphView graph={graph} />
         ) : (
           <CampusMap campus={campus} highlight={highlight} onPlaceClick={onPlaceClick} />
         )}
+        </ErrorBoundary>
       </main>
     </div>
   )

@@ -55,7 +55,12 @@ export default function GraphPanel({ campus, state, setState }) {
   const run = () => guard(async () => set({ result: await api.graphRun(text, algorithm, source), showAnimation: false }))
 
   const animate = () =>
-    guard(async () => set({ anim: await api.graphAnimation(text, algorithm, source), showAnimation: true, step: 0, playing: false }))
+    guard(async () => {
+      const data = await api.graphAnimation(text, algorithm, source)
+      // The player and its step sentences need a name per vertex (campus animations name places).
+      const places = Array.from({ length: info.vertices }, (_, v) => ({ name: `vertex ${v}` }))
+      set({ anim: { ...data, places }, showAnimation: true, step: 0, playing: false })
+    })
 
   function download() {
     const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }))

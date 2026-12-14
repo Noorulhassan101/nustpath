@@ -421,3 +421,15 @@ button.link {
   font-size: 12px;
   color: #4b5563;
 }
+
+.crash {
+  padding: 16px;
+}
+
+.crash button {
+  padding: 7px 12px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  background: white;
+  cursor: pointer;
+}
