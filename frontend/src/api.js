@@ -32,6 +32,7 @@ export const api = {
   negativeRoute: (from, to) => get('/api/negative/route', { from, to }),
   negativeCycle: (source) => get('/api/negative/cycle', { source }),
   animation: (algorithm, source) => get('/api/animation', { algorithm, source }),
+  benchmarks: () => get('/api/benchmarks'),
   graphLoad: (text) => post('/api/graph/load', { text }),
   graphGenerate: (g) => get('/api/graph/generate', g),
   graphRun: (text, algorithm, source) => post('/api/graph/run', { text, algorithm, source }),

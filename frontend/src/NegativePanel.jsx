@@ -1,3 +1,5 @@
+import { Alert, Button, Card, SegmentedControl, Stack, Table, Text } from '@mantine/core'
+import { IconAlertTriangle, IconPlayerPlay, IconRepeat } from '@tabler/icons-react'
 import { useEffect, useState } from 'react'
 import { api, fmtMinutes } from './api'
 import PlacePicker from './PlacePicker'
@@ -35,109 +37,116 @@ export default function NegativePanel({ campus, state, setState }) {
     }
   }
 
-  if (!info) return <p className="muted">{error ?? 'Loading…'}</p>
+  if (!info) return <Text c="dimmed">{error ?? 'Loading…'}</Text>
 
   return (
-    <section>
-      <div className="switch">
-        <button type="button" className={mode === 'delivery' ? 'active' : ''} onClick={() => set({ mode: 'delivery' })}>
-          Delivery map
-        </button>
-        <button type="button" className={mode === 'cycle' ? 'active' : ''} onClick={() => set({ mode: 'cycle' })}>
-          Negative-cycle map
-        </button>
-      </div>
-
+    <Stack gap="sm">
+      <SegmentedControl
+        fullWidth
+        value={mode}
+        onChange={(m) => set({ mode: m })}
+        data={[
+          { value: 'delivery', label: 'Delivery map' },
+          { value: 'cycle', label: 'Negative-cycle map' },
+        ]}
+      />
       {mode === 'delivery' ? (
         <>
-          <p className="hint">
-            A courier is paid for 5 deliveries (purple arrows), so those one-way legs have a <strong>negative</strong>{' '}
-            cost. Dijkstra settles places too early and misses some of these shortcuts; Bellman–Ford does not.
-          </p>
+          <Text size="sm" c="dimmed">
+            A courier is paid for 5 deliveries (purple arrows), so those one-way legs cost <b>less than nothing</b>.
+            Dijkstra settles places too early and misses some of these shortcuts; Bellman–Ford does not.
+          </Text>
           <PlacePicker label="From" places={campus.places} value={from} onChange={(id) => set({ from: id })} />
-          <PlacePicker label="To" places={campus.places} value={to} onChange={(id) => set({ to: id })} />
-          <button type="button" onClick={run} disabled={busy}>
-            {busy ? 'Running…' : 'Run Dijkstra and Bellman–Ford'}
-          </button>
+          <PlacePicker label="To" places={campus.places} value={to} onChange={(id) => set({ to: id })} color="gold" />
+          <Button size="md" leftSection={<IconPlayerPlay size={20} />} onClick={run} loading={busy}>
+            Run Dijkstra and Bellman–Ford
+          </Button>
         </>
       ) : (
         <>
-          <p className="hint">
-            The same map plus one more paid leg back from SEECS to Concordia 2. Going C2 → SEECS → C2 now earns money
-            every lap: a <strong>negative cycle</strong>, so shortest paths are not defined. Bellman–Ford detects it.
-          </p>
-          <button type="button" onClick={run} disabled={busy}>
-            {busy ? 'Running…' : 'Run Bellman–Ford from Concordia 2'}
-          </button>
+          <Text size="sm" c="dimmed">
+            The same map plus one more paid leg, back from SEECS to Concordia 2. Going round C2 → SEECS → C2 now earns
+            money every lap: a <b>negative cycle</b>, so "shortest path" has no answer. Bellman–Ford detects it.
+          </Text>
+          <Button size="md" color="red" leftSection={<IconRepeat size={20} />} onClick={run} loading={busy}>
+            Run Bellman–Ford from Concordia 2
+          </Button>
         </>
       )}
-      {error && <p className="error">{error}</p>}
+      {error && <Alert color="red">{error}</Alert>}
 
       {mode === 'delivery' && routeResult && (
-        <div className="result">
-          <h3>
+        <Card className="fade-in">
+          <Text fw={700} mb="xs">
             {routeResult.from} → {routeResult.to}
-          </h3>
-          <div className="banner">⚠ {routeResult.warning}</div>
-          <table className="compare">
-            <thead>
-              <tr>
-                <th />
-                <th>
-                  <span className="swatch orange" /> Dijkstra (heap)
-                </th>
-                <th>
+          </Text>
+          <Alert color="red" icon={<IconAlertTriangle />} mb="sm">
+            {routeResult.warning}
+          </Alert>
+          <Table withTableBorder fz="sm">
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th />
+                <Table.Th>
+                  <span className="swatch orange" /> Dijkstra
+                </Table.Th>
+                <Table.Th>
                   <span className="swatch green" /> Bellman–Ford
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Cost</td>
-                <td className={routeResult.dijkstra_wrong ? 'error' : ''}>{fmtMinutes(routeResult.dijkstra.minutes)}</td>
-                <td className="ok">{fmtMinutes(routeResult.bellman_ford.minutes)}</td>
-              </tr>
-              <tr>
-                <td>Time</td>
-                <td>{routeResult.dijkstra.time_ms.toFixed(2)} ms</td>
-                <td>{routeResult.bellman_ford.time_ms.toFixed(2)} ms</td>
-              </tr>
-            </tbody>
-          </table>
-          <p className={routeResult.dijkstra_wrong ? 'error' : 'ok'}>
+                </Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
+              <Table.Tr>
+                <Table.Td>Cost</Table.Td>
+                <Table.Td c={routeResult.dijkstra_wrong ? 'red' : undefined} fw={700}>
+                  {fmtMinutes(routeResult.dijkstra.minutes)}
+                </Table.Td>
+                <Table.Td c="nust.8" fw={700}>
+                  {fmtMinutes(routeResult.bellman_ford.minutes)}
+                </Table.Td>
+              </Table.Tr>
+              <Table.Tr>
+                <Table.Td>Time</Table.Td>
+                <Table.Td>{routeResult.dijkstra.time_ms.toFixed(2)} ms</Table.Td>
+                <Table.Td>{routeResult.bellman_ford.time_ms.toFixed(2)} ms</Table.Td>
+              </Table.Tr>
+            </Table.Tbody>
+          </Table>
+          <Text size="sm" mt="sm" c={routeResult.dijkstra_wrong ? 'red' : 'nust.8'} fw={600}>
             {routeResult.dijkstra_wrong
-              ? `Dijkstra is wrong by ${routeResult.difference_minutes.toFixed(2)} min: it missed a cheaper route through a paid delivery leg.`
+              ? `Dijkstra is wrong by ${routeResult.difference_minutes.toFixed(2)} min: it missed a cheaper route through a paid delivery.`
               : 'Here Dijkstra happens to be right, but nothing guarantees it on this map.'}
-          </p>
+          </Text>
           {routeResult.dijkstra.path === null && (
-            <p className="muted small">Dijkstra's predecessors loop, so it cannot even draw its route.</p>
+            <Text size="xs" c="dimmed">
+              Dijkstra's predecessors loop, so it cannot even draw its route.
+            </Text>
           )}
-        </div>
+        </Card>
       )}
 
       {mode === 'cycle' && cycleResult && (
-        <div className="result">
+        <Card className="fade-in">
           {cycleResult.has_negative_cycle ? (
             <>
-              <div className="banner">⚠ Negative cycle detected</div>
-              <p>
-                Loop: <strong>{[...new Set(cycleResult.cycle_places)].join(' → ')}</strong> and back, total cost{' '}
-                <strong>{cycleResult.cycle_cost.toFixed(2)} min</strong> per lap (highlighted in red).
-              </p>
-              <p className="muted">
-                Shortest paths are not defined: you could lap the loop forever and the cost keeps falling. Bellman–Ford
-                reports this instead of distances. Dijkstra cannot detect it.
-              </p>
-              <p className="muted small">
+              <Alert color="red" icon={<IconRepeat />} title="Negative cycle detected" mb="sm">
+                Loop: <b>{cycleResult.cycle_places.join(' → ')}</b> and back, costing{' '}
+                <b>{cycleResult.cycle_cost.toFixed(2)} min</b> per lap (red on the map).
+              </Alert>
+              <Text size="sm" c="dimmed">
+                You could lap the loop forever and the cost keeps falling, so shortest paths are not defined.
+                Bellman–Ford reports this instead of distances; Dijkstra cannot detect it.
+              </Text>
+              <Text size="xs" c="dimmed" mt="xs">
                 Bellman–Ford: {cycleResult.counts.rounds} rounds, {cycleResult.counts.relaxations.toLocaleString()}{' '}
                 relaxations, {cycleResult.time_ms.toFixed(1)} ms.
-              </p>
+              </Text>
             </>
           ) : (
-            <p className="ok">No negative cycle reachable from {cycleResult.source}.</p>
+            <Alert color="nust">No negative cycle reachable from {cycleResult.source}.</Alert>
           )}
-        </div>
+        </Card>
       )}
-    </section>
+    </Stack>
   )
 }

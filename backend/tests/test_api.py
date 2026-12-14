@@ -30,9 +30,9 @@ def test_campus_data():
     assert code == 200
     assert len(data["places"]) == 107
     assert data["default_source"] == SEECS
-    assert data["graph"] == {"vertices": 3210, "edges": 7154}
-    assert len(data["walkways"]) + len(data["manual_links"]) == 7154 // 2
-    assert len(data["manual_links"]) == 19  # 15 links + 4 pieces of path P1
+    assert data["graph"] == {"vertices": 3211, "edges": 7158}
+    assert len(data["walkways"]) + len(data["manual_links"]) == 7158 // 2
+    assert len(data["manual_links"]) == 21  # 15 links + 4 pieces of P1 + 2 of P2
     assert data["algorithms"] == list(ALGORITHMS)
     assert "OpenStreetMap" in data["credit"]
     json.dumps(data, allow_nan=False)  # valid JSON: no Infinity/NaN
@@ -155,7 +155,7 @@ def test_negative_cycle_detected_and_located():
     assert c["has_negative_cycle"] is True
     assert c["cycle"][0] == c["cycle"][-1]  # closed loop for drawing
     assert c["cycle_cost"] == pytest.approx(-2.52, abs=0.01)
-    assert "Concordia 2 (C2)" in c["cycle_places"] and "SEECS UG Block" in c["cycle_places"]
+    assert c["cycle_places"] == ["Concordia 2 (C2)", "SEECS UG Block"]  # one name per walkway point
 
 
 @pytest.mark.parametrize("url", ["/api/negative/route?from=1", "/api/negative/cycle?source=x"])
@@ -210,3 +210,25 @@ def test_animation_bellman_ford_rounds():
 def test_animation_bad_requests(url, fragment):
     code, body = get(url)
     assert code == 400 and fragment in body["error"]
+
+
+# ---------- F7: benchmark results ----------
+
+
+def test_benchmarks():
+    code, b = get("/api/benchmarks")
+    assert code == 200
+    assert b["environment"]["repetitions"] == 10 and b["environment"]["python"].startswith("3.13")
+    families = {r["family"] for r in b["results"]}
+    assert families == {"sparse", "dense", "density_sweep", "negative_edges", "negative_cycle", "adverse"}
+    assert len(b["results"]) == 108
+
+
+def test_benchmarks_missing_file(monkeypatch, tmp_path):
+    monkeypatch.setattr(svc, "RESULTS_JSON", tmp_path / "nope.json")
+    svc.benchmark_results.cache_clear()
+    try:
+        code, body = get("/api/benchmarks")
+        assert code == 400 and "no benchmark results" in body["error"]
+    finally:
+        svc.benchmark_results.cache_clear()

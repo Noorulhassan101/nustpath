@@ -1,3 +1,12 @@
+import { ActionIcon, Button, Group, Paper, Slider, Stack, Text } from '@mantine/core'
+import {
+  IconPlayerPauseFilled,
+  IconPlayerPlayFilled,
+  IconPlayerSkipBackFilled,
+  IconPlayerSkipForwardFilled,
+  IconPlayerTrackNextFilled,
+  IconPlayerTrackPrevFilled,
+} from '@tabler/icons-react'
 import { useEffect } from 'react'
 import { describe } from './animation'
 
@@ -22,54 +31,66 @@ export default function Player({ state, setState }) {
   const isDijkstra = anim.steps[0]?.settled !== undefined
 
   return (
-    <>
-      <div className="player">
-        <button type="button" title="Back to start" onClick={() => set({ step: 0, playing: false })}>
-          ⏮
-        </button>
-        <button type="button" title="Step back" onClick={() => set({ step: Math.max(0, step - 1), playing: false })}>
-          ◀
-        </button>
-        <button type="button" className="play" onClick={() => set({ playing: !playing, step: step >= total ? 0 : step })}>
-          {playing ? '⏸ Pause' : '▶ Play'}
-        </button>
-        <button type="button" title="Step forward" onClick={() => set({ step: Math.min(total, step + 1), playing: false })}>
-          ▶
-        </button>
-        <button type="button" title="Jump to end" onClick={() => set({ step: total, playing: false })}>
-          ⏭
-        </button>
-      </div>
-      <input
-        type="range"
-        className="scrub"
-        min={0}
-        max={total}
-        value={step}
-        onChange={(e) => set({ step: Number(e.target.value), playing: false })}
-      />
-      <p className="muted small">
-        Step {step} of {total}
-      </p>
-      <label className="field">
-        <span>Speed: {speed} steps per second</span>
-        <input type="range" min={0.5} max={4} step={0.5} value={speed} onChange={(e) => set({ speed: Number(e.target.value) })} />
-      </label>
-      <p className="explain">{describe(anim, step)}</p>
-      <div className="legend-list small">
+    <Stack gap="xs">
+      <Group gap={6} wrap="nowrap">
+        <ActionIcon variant="default" size="lg" title="Back to start" onClick={() => set({ step: 0, playing: false })}>
+          <IconPlayerSkipBackFilled size={16} />
+        </ActionIcon>
+        <ActionIcon variant="default" size="lg" title="Step back" onClick={() => set({ step: Math.max(0, step - 1), playing: false })}>
+          <IconPlayerTrackPrevFilled size={16} />
+        </ActionIcon>
+        <Button
+          style={{ flex: 1 }}
+          leftSection={playing ? <IconPlayerPauseFilled size={18} /> : <IconPlayerPlayFilled size={18} />}
+          onClick={() => set({ playing: !playing, step: step >= total ? 0 : step })}
+        >
+          {playing ? 'Pause' : step >= total ? 'Replay' : 'Play'}
+        </Button>
+        <ActionIcon variant="default" size="lg" title="Step forward" onClick={() => set({ step: Math.min(total, step + 1), playing: false })}>
+          <IconPlayerTrackNextFilled size={16} />
+        </ActionIcon>
+        <ActionIcon variant="default" size="lg" title="Jump to end" onClick={() => set({ step: total, playing: false })}>
+          <IconPlayerSkipForwardFilled size={16} />
+        </ActionIcon>
+      </Group>
+      <Slider min={0} max={total} value={step} onChange={(v) => set({ step: v, playing: false })} label={(v) => `Step ${v}`} />
+      <Group justify="space-between">
+        <Text size="xs" c="dimmed">
+          Step {step} of {total}
+        </Text>
+        <Group gap={6}>
+          <Text size="xs" c="dimmed">
+            Speed
+          </Text>
+          <Slider
+            w={110}
+            size="sm"
+            min={0.5}
+            max={4}
+            step={0.5}
+            value={speed}
+            onChange={(v) => set({ speed: v })}
+            label={(v) => `${v} steps/s`}
+          />
+        </Group>
+      </Group>
+      <Paper className="explain" radius="md" p="sm">
+        <Text size="sm">{describe(anim, step)}</Text>
+      </Paper>
+      <div className="legend-list">
         {isDijkstra ? (
           <>
-            <span><i style={{ background: '#dc2626' }} /> settled this step</span>
+            <span><i style={{ background: '#dc2626' }} /> settled now</span>
             <span><i style={{ background: '#1e3a8a' }} /> settled (final)</span>
-            <span><i style={{ background: '#facc15' }} /> reached, not settled</span>
+            <span><i style={{ background: '#facc15' }} /> reached</span>
           </>
         ) : (
           <span><i style={{ background: '#facc15' }} /> reached so far</span>
         )}
         <span><i style={{ background: '#d1d5db' }} /> not reached (∞)</span>
-        <span><i className="bar" style={{ background: '#f97316' }} /> improved this step</span>
+        <span><i className="bar" style={{ background: '#f97316' }} /> improved now</span>
         <span><i className="bar" style={{ background: '#2563eb' }} /> shortest-path tree</span>
       </div>
-    </>
+    </Stack>
   )
 }

@@ -1,15 +1,32 @@
+import {
+  Accordion,
+  Alert,
+  Anchor,
+  Badge,
+  Button,
+  Card,
+  FileInput,
+  Group,
+  NumberInput,
+  ScrollArea,
+  Select,
+  Stack,
+  Table,
+  Text,
+} from '@mantine/core'
+import { IconAlertTriangle, IconDice5, IconDownload, IconMovie, IconPlayerPlay, IconRepeat, IconUpload } from '@tabler/icons-react'
 import { useState } from 'react'
-import { ALGORITHM_LABELS, api } from './api'
+import { api } from './api'
 import Player from './Player'
-import { AlgorithmSelect } from './RoutePanel'
+import { AlgorithmSelect, Counts } from './ui'
 
-const FAMILIES = {
-  sparse: 'Sparse (4 edges per vertex)',
-  dense: 'Dense (choose a density)',
-  negative_edges: 'Negative edges, no negative cycle',
-  negative_cycle: 'With a negative cycle',
-  adverse: 'Adverse order (Bellman–Ford worst case)',
-}
+const FAMILIES = [
+  { value: 'sparse', label: 'Sparse (4 edges per vertex)' },
+  { value: 'dense', label: 'Dense (choose a density)' },
+  { value: 'negative_edges', label: 'Negative edges, no negative cycle' },
+  { value: 'negative_cycle', label: 'With a negative cycle' },
+  { value: 'adverse', label: 'Adverse order (Bellman–Ford worst case)' },
+]
 
 const fmt = (d) => (d === null || d === undefined ? '∞' : `${Math.round(d * 100) / 100}`)
 
@@ -35,15 +52,13 @@ export default function GraphPanel({ campus, state, setState }) {
 
   const reset = { result: null, anim: null, showAnimation: false, step: 0, playing: false, source: 0 }
 
-  function onUpload(e) {
-    const file = e.target.files?.[0]
+  function onUpload(file) {
     if (!file) return
     guard(async () => {
       const content = await file.text()
       const d = await api.graphLoad(content)
       set({ ...reset, info: d, text: content, name: file.name })
     })
-    e.target.value = ''
   }
 
   const generate = () =>
@@ -59,7 +74,7 @@ export default function GraphPanel({ campus, state, setState }) {
       const data = await api.graphAnimation(text, algorithm, source)
       // The player and its step sentences need a name per vertex (campus animations name places).
       const places = Array.from({ length: info.vertices }, (_, v) => ({ name: `vertex ${v}` }))
-      set({ anim: { ...data, places }, showAnimation: true, step: 0, playing: false })
+      set({ anim: { ...data, places }, showAnimation: true, step: 0, playing: true })
     })
 
   function download() {
@@ -72,131 +87,145 @@ export default function GraphPanel({ campus, state, setState }) {
   }
 
   return (
-    <section>
-      <p className="hint">
-        Run the algorithms on any graph in the standard format (first line: vertices edges; then one edge per line:
-        from to weight).
-      </p>
-      <label className="field">
-        <span>Upload a graph file</span>
-        <input type="file" accept=".txt,text/plain" onChange={onUpload} disabled={busy} />
-      </label>
-      <details className="generator">
-        <summary>…or generate a random graph</summary>
-        <label className="field">
-          <span>Family</span>
-          <select value={gen.family} onChange={(e) => setGen({ ...gen, family: e.target.value })}>
-            {Object.entries(FAMILIES).map(([k, label]) => (
-              <option key={k} value={k}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <div className="row">
-          <label className="field">
-            <span>Vertices</span>
-            <input type="number" min={3} max={2000} value={gen.vertices} onChange={(e) => setGen({ ...gen, vertices: e.target.value })} />
-          </label>
-          {gen.family === 'dense' && (
-            <label className="field">
-              <span>Density</span>
-              <input type="number" min={0.01} max={1} step={0.05} value={gen.density} onChange={(e) => setGen({ ...gen, density: e.target.value })} />
-            </label>
-          )}
-          <label className="field">
-            <span>Seed</span>
-            <input type="number" value={gen.seed} onChange={(e) => setGen({ ...gen, seed: e.target.value })} />
-          </label>
-        </div>
-        <button type="button" className="secondary" onClick={generate} disabled={busy}>
-          Generate
-        </button>
-      </details>
-      {error && <p className="error">{error}</p>}
+    <Stack gap="sm">
+      <Text size="sm" c="dimmed">
+        Try the algorithms on any graph: upload a file in the standard format (first line: vertices edges; then one edge
+        per line: from to weight), or generate one.
+      </Text>
+      <FileInput
+        label="Upload a graph file"
+        placeholder="Choose a .txt file"
+        accept=".txt,text/plain"
+        leftSection={<IconUpload size={18} />}
+        onChange={onUpload}
+        disabled={busy}
+        clearable
+      />
+      <Accordion variant="contained" radius="md">
+        <Accordion.Item value="gen">
+          <Accordion.Control icon={<IconDice5 size={18} />}>…or generate a random graph</Accordion.Control>
+          <Accordion.Panel>
+            <Stack gap="xs">
+              <Select label="Family" data={FAMILIES} value={gen.family} allowDeselect={false} onChange={(v) => setGen({ ...gen, family: v })} />
+              <Group grow>
+                <NumberInput label="Vertices" min={3} max={2000} value={gen.vertices} onChange={(v) => setGen({ ...gen, vertices: v })} />
+                {gen.family === 'dense' && (
+                  <NumberInput label="Density" min={0.01} max={1} step={0.05} decimalScale={2} value={gen.density} onChange={(v) => setGen({ ...gen, density: v })} />
+                )}
+                <NumberInput label="Seed" value={gen.seed} onChange={(v) => setGen({ ...gen, seed: v })} />
+              </Group>
+              <Button onClick={generate} loading={busy}>
+                Generate
+              </Button>
+            </Stack>
+          </Accordion.Panel>
+        </Accordion.Item>
+      </Accordion>
+      {error && <Alert color="red">{error}</Alert>}
 
       {info && (
-        <div className="result">
-          <h3>
-            {state.name}: {info.vertices.toLocaleString()} vertices, {info.edges.toLocaleString()} edges
-          </h3>
-          {info.has_negative && <p className="muted">Contains negative weights.</p>}
-          <button type="button" className="link" onClick={download}>
-            Download as a file
-          </button>
-          <AlgorithmSelect value={algorithm} onChange={(a) => set({ algorithm: a, result: null, anim: null, showAnimation: false })} algorithms={campus.algorithms} />
-          <label className="field">
-            <span>Start vertex (0 to {info.vertices - 1})</span>
-            <input
-              type="number"
+        <Card className="fade-in">
+          <Group justify="space-between" mb="xs">
+            <Text fw={700} size="sm">
+              {state.name}
+            </Text>
+            <Anchor size="xs" onClick={download}>
+              <Group gap={4}>
+                <IconDownload size={14} /> Download
+              </Group>
+            </Anchor>
+          </Group>
+          <Group gap={6} mb="sm">
+            <Badge variant="light">{info.vertices.toLocaleString()} vertices</Badge>
+            <Badge variant="light">{info.edges.toLocaleString()} edges</Badge>
+            {info.has_negative && (
+              <Badge color="red" variant="light">
+                negative weights
+              </Badge>
+            )}
+          </Group>
+          <Stack gap="xs">
+            <AlgorithmSelect value={algorithm} onChange={(a) => set({ algorithm: a, result: null, anim: null, showAnimation: false })} algorithms={campus.algorithms} />
+            <NumberInput
+              label={`Start vertex (0 to ${info.vertices - 1})`}
               min={0}
               max={info.vertices - 1}
               value={source}
-              onChange={(e) => set({ source: e.target.value === '' ? '' : Number(e.target.value), result: null, anim: null, showAnimation: false })}
+              onChange={(v) => set({ source: v, result: null, anim: null, showAnimation: false })}
             />
-          </label>
-          <div className="row">
-            <button type="button" onClick={run} disabled={busy}>
-              Run
-            </button>
-            <button type="button" className="secondary" onClick={animate} disabled={busy || !info.can_animate || !info.drawn}>
-              Animate
-            </button>
-          </div>
-          {!info.can_animate && <p className="muted small">Too large to animate (animations are limited to {info.limits.animate} vertices).</p>}
-        </div>
+            <Group grow>
+              <Button leftSection={<IconPlayerPlay size={18} />} onClick={run} loading={busy}>
+                Run
+              </Button>
+              <Button color="sky" leftSection={<IconMovie size={18} />} onClick={animate} disabled={busy || !info.can_animate || !info.drawn}>
+                Animate
+              </Button>
+            </Group>
+            {!info.can_animate && (
+              <Text size="xs" c="dimmed">
+                Too large to animate (animations are limited to {info.limits.animate} vertices).
+              </Text>
+            )}
+          </Stack>
+        </Card>
       )}
 
-      {showAnimation && anim && <Player state={state} setState={setState} />}
+      {showAnimation && anim && (
+        <Card className="fade-in">
+          <Player state={state} setState={setState} />
+        </Card>
+      )}
 
       {result && !showAnimation && (
-        <div className="result">
-          {result.warning && <div className="banner">⚠ {result.warning}</div>}
+        <Card className="fade-in">
+          {result.warning && (
+            <Alert color="red" icon={<IconAlertTriangle />} mb="sm">
+              {result.warning}
+            </Alert>
+          )}
           {result.negative_cycle ? (
-            <>
-              <div className="banner">⚠ Negative cycle detected</div>
-              <p>
-                Cycle: <strong>{[...result.negative_cycle, result.negative_cycle[0]].join(' → ')}</strong> (red in the
-                drawing). Shortest paths are not defined.
-              </p>
-            </>
+            <Alert color="red" icon={<IconRepeat />} title="Negative cycle detected" mb="sm">
+              Cycle <b>{[...result.negative_cycle, result.negative_cycle[0]].join(' → ')}</b> (red in the drawing).
+              Shortest paths are not defined.
+            </Alert>
           ) : (
             <>
-              <p>
-                Reachable: {result.reachable} of {info.vertices}. Farthest: vertex {result.farthest.vertex} (
+              <Text size="sm" mb="xs">
+                Reachable: <b>{result.reachable}</b> of {info.vertices}. Farthest: vertex <b>{result.farthest.vertex}</b> (
                 {fmt(result.farthest.distance)}).
-              </p>
-              <div className="table-scroll">
-                <table className="compare">
-                  <thead>
-                    <tr>
-                      <th>Vertex</th>
-                      <th>Distance</th>
-                      <th>Route</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+              </Text>
+              <ScrollArea h={240} mb="xs">
+                <Table striped stickyHeader fz="xs">
+                  <Table.Thead>
+                    <Table.Tr>
+                      <Table.Th>Vertex</Table.Th>
+                      <Table.Th>Distance</Table.Th>
+                      <Table.Th>Route</Table.Th>
+                    </Table.Tr>
+                  </Table.Thead>
+                  <Table.Tbody>
                     {result.rows.map((row) => (
-                      <tr key={row.vertex}>
-                        <td>{row.vertex}</td>
-                        <td>{fmt(row.distance)}</td>
-                        <td className="route-cell">
+                      <Table.Tr key={row.vertex}>
+                        <Table.Td>{row.vertex}</Table.Td>
+                        <Table.Td>{fmt(row.distance)}</Table.Td>
+                        <Table.Td c="dimmed">
                           {row.path === 'loop' ? 'predecessors loop' : row.path ? row.path.join(' → ') : '—'}
-                        </td>
-                      </tr>
+                        </Table.Td>
+                      </Table.Tr>
                     ))}
-                  </tbody>
-                </table>
-              </div>
-              {result.rows_truncated && <p className="muted small">Showing the first {result.rows.length} vertices.</p>}
+                  </Table.Tbody>
+                </Table>
+              </ScrollArea>
+              {result.rows_truncated && (
+                <Text size="xs" c="dimmed" mb="xs">
+                  Showing the first {result.rows.length} vertices.
+                </Text>
+              )}
             </>
           )}
-          <p className="muted small">
-            {ALGORITHM_LABELS[result.algorithm]} · {result.time_ms.toFixed(2)} ms (single run) ·{' '}
-            {Object.entries(result.counts).map(([k, v]) => `${k.replace('_', ' ')} ${v.toLocaleString()}`).join(', ')}
-          </p>
-        </div>
+          <Counts result={result} />
+        </Card>
       )}
-    </section>
+    </Stack>
   )
 }

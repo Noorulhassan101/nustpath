@@ -1,3 +1,5 @@
+import { Alert, Button, Card, Stack, Table, Text } from '@mantine/core'
+import { IconCheck, IconScale, IconX } from '@tabler/icons-react'
 import { useState } from 'react'
 import { ALGORITHM_LABELS, api, fmtMinutes } from './api'
 import PlacePicker from './PlacePicker'
@@ -33,63 +35,72 @@ export default function ComparePanel({ campus, source, setSource, target, setTar
   }
 
   const keys = result ? Object.keys(COUNT_LABELS).filter((k) => result.results.some((r) => k in r.counts)) : []
+  const fastest = result ? Math.min(...result.results.map((r) => r.time_ms)) : null
 
   return (
-    <section>
-      <p className="hint">
-        Runs all three algorithms on the full campus graph ({campus.graph.vertices.toLocaleString()} vertices,{' '}
-        {campus.graph.edges.toLocaleString()} edges) from the same place.
-      </p>
-      <PlacePicker label="From" places={campus.places} value={source} onChange={(id) => setSource(id)} />
-      <PlacePicker label="To (optional)" places={campus.places} value={target} onChange={(id) => setTarget(id)} />
-      <button type="button" onClick={runAll} disabled={busy}>
-        {busy ? 'Running…' : 'Run all three'}
-      </button>
-      {error && <p className="error">{error}</p>}
+    <Stack gap="sm">
+      <Text size="sm" c="dimmed">
+        Run all three algorithms on the whole campus ({campus.graph.vertices.toLocaleString()} walkway points,{' '}
+        {campus.graph.edges.toLocaleString()} edges) and see how differently they work to reach the same answer.
+      </Text>
+      <PlacePicker label="From" places={campus.places} value={source} onChange={setSource} />
+      <PlacePicker label="To (optional)" places={campus.places} value={target} onChange={setTarget} color="gold" clearable />
+      <Button size="md" leftSection={<IconScale size={20} />} onClick={runAll} loading={busy}>
+        Run all three
+      </Button>
+      {error && <Alert color="red">{error}</Alert>}
       {result && (
-        <div className="result">
-          <p className={result.distances_match ? 'ok' : 'error'}>
+        <Card className="fade-in">
+          <Alert
+            color={result.distances_match ? 'nust' : 'red'}
+            icon={result.distances_match ? <IconCheck /> : <IconX />}
+            mb="sm"
+          >
             {result.distances_match
-              ? '✓ All three found the same distance to every vertex.'
-              : '✗ The algorithms disagree on some distances.'}
-          </p>
-          <table className="compare">
-            <thead>
-              <tr>
-                <th />
+              ? 'All three found the same distance to every walkway point.'
+              : 'The algorithms disagree on some distances.'}
+          </Alert>
+          <Table striped withTableBorder fz="xs" verticalSpacing={6}>
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th />
                 {result.results.map((r) => (
-                  <th key={r.algorithm}>{ALGORITHM_LABELS[r.algorithm]}</th>
+                  <Table.Th key={r.algorithm}>{ALGORITHM_LABELS[r.algorithm]}</Table.Th>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
               {result.target && (
-                <tr>
-                  <td>To {result.target}</td>
+                <Table.Tr>
+                  <Table.Td>To {result.target}</Table.Td>
                   {result.results.map((r) => (
-                    <td key={r.algorithm}>{fmtMinutes(r.minutes_to_target)}</td>
+                    <Table.Td key={r.algorithm}>{fmtMinutes(r.minutes_to_target)}</Table.Td>
                   ))}
-                </tr>
+                </Table.Tr>
               )}
-              <tr>
-                <td>Time</td>
+              <Table.Tr>
+                <Table.Td>Time</Table.Td>
                 {result.results.map((r) => (
-                  <td key={r.algorithm}>{r.time_ms.toFixed(2)} ms</td>
+                  <Table.Td key={r.algorithm} fw={r.time_ms === fastest ? 700 : 400} c={r.time_ms === fastest ? 'nust.8' : undefined}>
+                    {r.time_ms.toFixed(2)} ms
+                  </Table.Td>
                 ))}
-              </tr>
+              </Table.Tr>
               {keys.map((k) => (
-                <tr key={k}>
-                  <td>{COUNT_LABELS[k]}</td>
+                <Table.Tr key={k}>
+                  <Table.Td>{COUNT_LABELS[k]}</Table.Td>
                   {result.results.map((r) => (
-                    <td key={r.algorithm}>{k in r.counts ? r.counts[k].toLocaleString() : '—'}</td>
+                    <Table.Td key={r.algorithm}>{k in r.counts ? r.counts[k].toLocaleString() : '—'}</Table.Td>
                   ))}
-                </tr>
+                </Table.Tr>
               ))}
-            </tbody>
-          </table>
-          <p className="muted small">Times are a {result.note}; see the benchmark results for fair timings.</p>
-        </div>
+            </Table.Tbody>
+          </Table>
+          <Text size="xs" c="dimmed" mt="sm">
+            Times are a {result.note}; see Benchmarks for fair timings.
+          </Text>
+        </Card>
       )}
-    </section>
+    </Stack>
   )
 }

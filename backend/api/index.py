@@ -10,6 +10,7 @@ Endpoints (JSON):
     /api/negative/route?from=<place id>&to=<place id>   Dijkstra vs Bellman-Ford on the delivery map
     /api/negative/cycle?source=<place id>               Bellman-Ford on the negative-cycle map
     /api/animation?algorithm=<name>[&source=<small-graph vertex>]   small graph + step trace
+    GET  /api/benchmarks       saved benchmark results (environment + rows)
     POST /api/graph/load       {text}                       size, layout, edges of any graph
     GET  /api/graph/generate?family=&vertices=&density=&seed=  generated graph text + layout
     POST /api/graph/run        {text, algorithm, source}    distances, routes, counts, warning/cycle
@@ -95,6 +96,11 @@ def _json_body() -> dict:
     if not isinstance(body, dict):
         raise svc.ApiError("send a JSON body")
     return body
+
+
+@app.get("/api/benchmarks")
+def benchmarks():
+    return jsonify(svc.benchmark_results())
 
 
 @app.post("/api/graph/load")
