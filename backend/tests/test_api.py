@@ -1,0 +1,122 @@
+"""Tests for the website's Flask API over the campus graph."""
+
+import json
+
+import pytest
+
+from api import campus_service as svc
+from api.index import app
+from core.algorithms import ALGORITHMS
+
+client = app.test_client()
+
+
+def get(url):
+    response = client.get(url)
+    return response.status_code, response.get_json()
+
+
+def place_id(name):
+    return next(p["id"] for p in svc.campus().places if p["name"] == name)
+
+
+SEECS = place_id("SEECS UG Block")
+LIBRARY = place_id("NUST Central Library")
+GATE1 = place_id("Gate 1 (Main Gate)")
+
+
+def test_campus_data():
+    code, data = get("/api/campus")
+    assert code == 200
+    assert len(data["places"]) == 107
+    assert data["default_source"] == SEECS
+    assert data["graph"] == {"vertices": 3207, "edges": 7146}
+    assert len(data["walkways"]) + len(data["manual_links"]) == 7146 // 2
+    assert len(data["manual_links"]) == 15
+    assert data["algorithms"] == list(ALGORITHMS)
+    assert "OpenStreetMap" in data["credit"]
+    json.dumps(data, allow_nan=False)  # valid JSON: no Infinity/NaN
+
+
+@pytest.mark.parametrize("algorithm", list(ALGORITHMS))
+def test_route(algorithm):
+    code, r = get(f"/api/route?from={SEECS}&to={GATE1}&algorithm={algorithm}")
+    assert code == 200
+    assert (r["from"], r["to"], r["algorithm"]) == ("SEECS UG Block", "Gate 1 (Main Gate)", algorithm)
+    assert 10 < r["minutes"] < 25
+    assert r["metres"] == pytest.approx(r["minutes"] * 84, rel=0.25)  # 1.4 m/s = 84 m per minute
+    assert len(r["path"]) > 10
+    places = svc.campus().places
+    assert r["path"][0] == list(svc.campus().coords[places[SEECS]["vertex"]])
+    assert r["path"][-1] == list(svc.campus().coords[places[GATE1]["vertex"]])
+    assert r["time_ms"] >= 0 and "relaxations" in r["counts"]
+
+
+def test_route_same_minutes_for_all_algorithms():
+    minutes = {get(f"/api/route?from={LIBRARY}&to={GATE1}&algorithm={a}")[1]["minutes"] for a in ALGORITHMS}
+    assert len(minutes) == 1
+
+
+def test_route_lists_places_passed():
+    code, r = get(f"/api/route?from={place_id('SMME')}&to={GATE1}")
+    assert code == 200 and r["algorithm"] == "dijkstra-heap"  # default algorithm
+    assert isinstance(r["places_passed"], list)
+    assert "SMME" not in r["places_passed"] and "Gate 1 (Main Gate)" not in r["places_passed"]
+
+
+def test_route_to_itself():
+    code, r = get(f"/api/route?from={SEECS}&to={SEECS}")
+    assert code == 200 and r["minutes"] == 0 and r["metres"] == 0
+
+
+def test_destinations():
+    code, d = get(f"/api/destinations?source={SEECS}")
+    assert code == 200
+    assert d["source"] == "SEECS UG Block" and len(d["times"]) == 107
+    minutes = [t["minutes"] for t in d["times"]]
+    assert minutes == sorted(minutes) and minutes[0] == 0
+    assert d["times"][-1]["name"] == "NUST Creative Learning School"
+    assert len(d["tree"]) > 100
+
+
+def test_compare():
+    code, c = get(f"/api/compare?source={SEECS}&to={LIBRARY}")
+    assert code == 200
+    assert c["distances_match"] is True
+    assert [r["algorithm"] for r in c["results"]] == list(ALGORITHMS)
+    assert len({r["minutes_to_target"] for r in c["results"]}) == 1
+    assert c["note"] == "single run, not a benchmark"
+    assert "scans" in c["results"][1]["counts"] and "heap_pushes" in c["results"][0]["counts"]
+
+
+def test_compare_without_target():
+    code, c = get(f"/api/compare?source={SEECS}")
+    assert code == 200 and c["target"] is None and "minutes_to_target" not in c["results"][0]
+
+
+@pytest.mark.parametrize(
+    "url, fragment",
+    [
+        ("/api/route?from=9999&to=1", "unknown place"),
+        ("/api/route?from=abc&to=1", "unknown place"),
+        ("/api/route?to=1", "unknown place"),
+        (f"/api/route?from={SEECS}&to=1&algorithm=bfs", "unknown algorithm"),
+        ("/api/destinations?source=-5", "unknown place"),
+        ("/api/compare", "unknown place"),
+    ],
+)
+def test_bad_requests(url, fragment):
+    code, body = get(url)
+    assert code == 400 and fragment in body["error"]
+
+
+def test_unknown_endpoint():
+    code, body = get("/api/nope")
+    assert code == 404 and "no such endpoint" in body["error"]
+
+
+def test_bellman_ford_cap(monkeypatch):
+    monkeypatch.setattr(svc, "MAX_BELLMAN_FORD_WORK", 1000)
+    code, body = get(f"/api/route?from={SEECS}&to={GATE1}&algorithm=bellman-ford")
+    assert code == 400 and "too large for Bellman-Ford" in body["error"]
+    assert get(f"/api/route?from={SEECS}&to={GATE1}&algorithm=dijkstra-heap")[0] == 200
