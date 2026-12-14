@@ -18,6 +18,9 @@ dev = [
     "pytest==9.2.0",
 ]
 
+[project.scripts]
+run_algorithm = "cli.run_algorithm:main"
+
 [tool.setuptools.packages.find]
 include = ["core*", "cli*", "api*", "benchmarks*"]
 
