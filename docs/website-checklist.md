@@ -68,6 +68,19 @@ Last full run: 15 December 2026, preview of the website-core branch (Noor): F1�
 - [ ] Generate sparse with 500 vertices: "more than 300 … can be drawn", Animate disabled, table of results
 - [ ] Upload a broken file (e.g. an edge to a vertex that does not exist): clear error with the line number
 
+## F7 Benchmarks
+
+- [ ] The Benchmarks tab shows a chart instead of the map; the sidebar lists 5 findings and how it was measured
+- [ ] Each of the 6 charts in the list draws its lines (adverse order has 5 points, the others 6–8)
+- [ ] Hovering a point shows exact values; Basic operations switches between sparse and dense
+
+## F8 Theory
+
+- [ ] Theory tab, each of the 3 algorithms: full write-up (idea, pseudocode, correctness, complexity tables), not "Missing"
+- [ ] Sidebar: time and space bounds, when to use it and when not to
+- [ ] "Animate … on the campus" opens the Animate tab with that algorithm selected; "Benchmark results" opens Benchmarks;
+      Bellman–Ford also links to the Negative weights demo
+
 ## Errors and edge cases
 
 - [ ] Reloading the page keeps working (no blank page)

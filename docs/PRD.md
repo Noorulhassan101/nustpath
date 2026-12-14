@@ -340,6 +340,8 @@ Decisions made by Noor in planning on 14 December 2026.
 | 49 | F4: Negative weights tab: Dijkstra (heap) vs Bellman–Ford on the delivery map, paid legs as arrows; loop highlighted on the negative-cycle map | |
 | 50 | F5: Animate tab on the 61-place small graph over the campus map; shared player (play/pause/step/scrub/speed); a sentence per step; JS only replays Python's trace | |
 | 51 | F6: upload or generate (benchmark generators) any graph; hosted limits 2,000 vertices / 20,000 edges; NetworkX spring layout computed in Python; drawn up to 300 vertices, animated up to 200 | Force layout in JavaScript; circle layout |
+| 52 | F7: Benchmarks tab, 6 Recharts charts from the saved results.json via /api/benchmarks; findings and setup in the sidebar | Matplotlib images |
+| 53 | F8: Theory tab renders docs/algorithms/*.md (react-markdown + remark-gfm), one source for report and website | Hand-written React pages |
 | 48 | Hand-added path P1 (SEECS stairs → ground → Central Library, 3 new points appended after the OSM points) from Noor's satellite check | Nearest-walkway joins (barely shortened the route) |
 | 47 | Case-study analysis: farthest places from SEECS UG and busiest walkways over all 11,342 place pairs | |
 | 35 | Step traces from separate traced copies (`core/trace.py`), tested to match the real algorithms; change-only steps `[vertex, new_dist, new_pred]` | Trace flag inside real algorithms (+18% dense); full snapshots (431 KB vs 10 KB); every-event traces |
