@@ -6,6 +6,9 @@ Endpoints (all GET, JSON):
     /api/route?from=<place id>&to=<place id>&algorithm=<name>
     /api/destinations?source=<place id>&algorithm=<name>
     /api/compare?source=<place id>[&to=<place id>]
+    /api/negative                                       delivery legs, cycle leg, demo defaults
+    /api/negative/route?from=<place id>&to=<place id>   Dijkstra vs Bellman-Ford on the delivery map
+    /api/negative/cycle?source=<place id>               Bellman-Ford on the negative-cycle map
 Errors: HTTP 400 with {"error": "..."}.
 """
 
@@ -57,6 +60,21 @@ def destinations():
 @app.get("/api/compare")
 def compare():
     return jsonify(svc.compare(request.args.get("source"), request.args.get("to")))
+
+
+@app.get("/api/negative")
+def negative():
+    return jsonify(svc.negative_data())
+
+
+@app.get("/api/negative/route")
+def negative_route():
+    return jsonify(svc.negative_route(request.args.get("from"), request.args.get("to")))
+
+
+@app.get("/api/negative/cycle")
+def negative_cycle():
+    return jsonify(svc.negative_cycle(request.args.get("source")))
 
 
 @app.get("/api/<path:unknown>")

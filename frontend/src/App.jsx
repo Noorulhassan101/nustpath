@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { api, timeColor } from './api'
 import CampusMap from './CampusMap'
 import ComparePanel from './ComparePanel'
+import NegativePanel from './NegativePanel'
+import { negativeHighlight } from './negativeHighlight'
 import DestinationsPanel from './DestinationsPanel'
 import RoutePanel from './RoutePanel'
 
@@ -9,6 +11,7 @@ const TABS = [
   { id: 'route', label: 'Route' },
   { id: 'destinations', label: 'From one place' },
   { id: 'compare', label: 'Compare' },
+  { id: 'negative', label: 'Negative weights' },
 ]
 
 function App() {
@@ -23,6 +26,7 @@ function App() {
   const [routeResult, setRouteResult] = useState(null)
   const [destResult, setDestResult] = useState(null)
   const [compareResult, setCompareResult] = useState(null)
+  const [negative, setNegative] = useState({ info: null, mode: 'delivery', from: null, to: null, routeResult: null, cycleResult: null })
 
   useEffect(() => {
     api
@@ -47,6 +51,10 @@ function App() {
       setRouteResult(null)
     } else if (tab === 'destinations') {
       setSource(id)
+    } else if (tab === 'negative') {
+      setNegative((s) =>
+        s.from === null || s.to !== null ? { ...s, from: id, to: null, routeResult: null } : { ...s, to: id, routeResult: null },
+      )
     } else {
       if (source === null) setSource(id)
       else setTarget(id)
@@ -68,8 +76,9 @@ function App() {
       return { tree: destResult.tree, placeColors, placeMinutes, selected: [source] }
     }
     if (tab === 'destinations') return { selected: [source] }
+    if (tab === 'negative') return negativeHighlight(negative)
     return { selected: [source, target].filter((x) => x !== null) }
-  }, [tab, routeResult, destResult, from, to, source, target])
+  }, [tab, routeResult, destResult, from, to, source, target, negative])
 
   if (loadError) return <p className="error page">Could not load the campus map: {loadError}</p>
   if (!campus) return <p className="page">Loading the campus map…</p>
@@ -108,6 +117,7 @@ function App() {
             setResult={setDestResult}
           />
         )}
+        {tab === 'negative' && <NegativePanel campus={campus} state={negative} setState={setNegative} />}
         {tab === 'compare' && (
           <ComparePanel
             campus={campus}

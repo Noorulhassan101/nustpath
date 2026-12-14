@@ -211,3 +211,54 @@ footer {
   padding-top: 12px;
   border-top: 1px solid #e5e7eb;
 }
+
+.tabs {
+  flex-wrap: wrap;
+}
+
+.switch {
+  display: flex;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.switch button {
+  flex: 1;
+  border: none;
+  background: white;
+  padding: 7px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.switch button.active {
+  background: #1f2937;
+  color: white;
+}
+
+.banner {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 4px;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+.swatch.orange {
+  background: #ea580c;
+}
+
+.swatch.green {
+  background: #16a34a;
+}

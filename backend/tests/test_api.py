@@ -120,3 +120,45 @@ def test_bellman_ford_cap(monkeypatch):
     code, body = get(f"/api/route?from={SEECS}&to={GATE1}&algorithm=bellman-ford")
     assert code == 400 and "too large for Bellman-Ford" in body["error"]
     assert get(f"/api/route?from={SEECS}&to={GATE1}&algorithm=dijkstra-heap")[0] == 200
+
+
+# ---------- F4: negative weights ----------
+
+
+def test_negative_data():
+    code, d = get("/api/negative")
+    assert code == 200
+    assert len(d["delivery_legs"]) == 5 and all(leg["cost"] < 0 for leg in d["delivery_legs"])
+    assert d["cycle_leg"]["pickup"] == "SEECS UG Block" and d["cycle_leg"]["dropoff"] == "Concordia 2 (C2)"
+    assert d["default_from"] == place_id("Zainab Hostel") and d["default_to"] == place_id("Ghazali Hostel 2")
+    assert "can't be trusted" in d["warning"]
+
+
+def test_negative_route_shows_dijkstra_wrong():
+    code, r = get(f"/api/negative/route?from={place_id('Zainab Hostel')}&to={place_id('Ghazali Hostel 2')}")
+    assert code == 200
+    assert r["dijkstra_wrong"] is True
+    assert r["dijkstra"]["minutes"] == pytest.approx(17.69, abs=0.01)
+    assert r["bellman_ford"]["minutes"] == pytest.approx(15.89, abs=0.01)
+    assert r["difference_minutes"] == pytest.approx(1.80, abs=0.01)
+    assert r["bellman_ford"]["path"] and len(r["bellman_ford"]["path"]) > 5
+
+
+def test_negative_route_where_dijkstra_happens_to_be_right():
+    code, r = get(f"/api/negative/route?from={SEECS}&to={GATE1}")
+    assert code == 200 and r["dijkstra_wrong"] is False and r["difference_minutes"] == 0
+
+
+def test_negative_cycle_detected_and_located():
+    code, c = get(f"/api/negative/cycle?source={place_id('Concordia 2 (C2)')}")
+    assert code == 200
+    assert c["has_negative_cycle"] is True
+    assert c["cycle"][0] == c["cycle"][-1]  # closed loop for drawing
+    assert c["cycle_cost"] == pytest.approx(-2.52, abs=0.01)
+    assert "Concordia 2 (C2)" in c["cycle_places"] and "SEECS UG Block" in c["cycle_places"]
+
+
+@pytest.mark.parametrize("url", ["/api/negative/route?from=1", "/api/negative/cycle?source=x"])
+def test_negative_bad_requests(url):
+    code, body = get(url)
+    assert code == 400 and "unknown place" in body["error"]

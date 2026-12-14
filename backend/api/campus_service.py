@@ -176,6 +176,121 @@ def all_destinations(source_id, algorithm: str) -> dict:
     }
 
 
+# ---------- F4: negative weights ----------
+
+NEGATIVE_WARNING = "This map has negative costs. Dijkstra's results can't be trusted."
+DEMO_FROM, DEMO_TO = "Zainab Hostel", "Ghazali Hostel 2"  # Dijkstra's largest error on the delivery map
+CYCLE_SOURCE = "Concordia 2 (C2)"
+
+
+@cache
+def negative_maps() -> dict:
+    """The delivery map, the negative-cycle map, and their paid delivery legs."""
+    with open(DATA_DIR / "campus_delivery_legs.csv", encoding="utf-8") as f:
+        legs = list(csv.DictReader(f))
+    return {
+        "delivery": read_graph(DATA_DIR / "campus_delivery.txt"),
+        "negative_cycle": read_graph(DATA_DIR / "campus_negative_cycle.txt"),
+        "legs": legs,
+    }
+
+
+def _place_id(name: str) -> int:
+    return next(p["id"] for p in campus().places if p["name"] == name)
+
+
+def _leg_json(leg: dict) -> dict:
+    coords = campus().coords
+    return {
+        "pickup": leg["pickup"],
+        "dropoff": leg["dropoff"],
+        "from": list(coords[int(leg["vertex_from"])]),
+        "to": list(coords[int(leg["vertex_to"])]),
+        "walk_minutes": float(leg["walk_minutes"]),
+        "cost": float(leg["cost"]),
+    }
+
+
+def negative_data() -> dict:
+    legs = negative_maps()["legs"]
+    return {
+        "warning": NEGATIVE_WARNING,
+        "delivery_legs": [_leg_json(leg) for leg in legs if leg["variant"] == "delivery"],
+        "cycle_leg": next(_leg_json(leg) for leg in legs if leg["variant"] == "negative_cycle_extra"),
+        "default_from": _place_id(DEMO_FROM),
+        "default_to": _place_id(DEMO_TO),
+        "cycle_source": _place_id(CYCLE_SOURCE),
+    }
+
+
+def _route_on(graph: Graph, name: str, source_vertex: int, target_vertex: int) -> dict:
+    coords = campus().coords
+    start = time.perf_counter()
+    result = ALGORITHMS[name](graph, source_vertex)
+    ms = (time.perf_counter() - start) * 1000
+    try:
+        path = result.path_to(target_vertex)
+        route = [list(coords[v]) for v in path] if path else None
+    except RuntimeError:  # Dijkstra on negative weights can leave a looping predecessor chain
+        route = None
+    return {
+        "algorithm": name,
+        "minutes": minutes(result.dist[target_vertex]),
+        "path": route,
+        "time_ms": round(ms, 3),
+        "counts": result.counts,
+    }
+
+
+def negative_route(from_id, to_id) -> dict:
+    """Dijkstra (heap) and Bellman-Ford on the delivery map, side by side."""
+    a, b = place(from_id), place(to_id)
+    graph = negative_maps()["delivery"]
+    dijkstra = _route_on(graph, "dijkstra-heap", a["vertex"], b["vertex"])
+    bellman = _route_on(graph, "bellman-ford", a["vertex"], b["vertex"])
+    wrong = dijkstra["minutes"] != bellman["minutes"]
+    return {
+        "from": a["name"],
+        "to": b["name"],
+        "warning": NEGATIVE_WARNING,
+        "dijkstra": dijkstra,
+        "bellman_ford": bellman,
+        "dijkstra_wrong": wrong,
+        "difference_minutes": round(dijkstra["minutes"] - bellman["minutes"], 2) if wrong else 0.0,
+    }
+
+
+def negative_cycle(source_id) -> dict:
+    """Bellman-Ford on the negative-cycle map: reports and locates the loop."""
+    c = campus()
+    s = place(source_id)
+    graph = negative_maps()["negative_cycle"]
+    start = time.perf_counter()
+    result = ALGORITHMS["bellman-ford"](graph, s["vertex"])
+    ms = (time.perf_counter() - start) * 1000
+    body = {"source": s["name"], "has_negative_cycle": result.has_negative_cycle, "time_ms": round(ms, 3)}
+    if not result.has_negative_cycle:
+        return body
+    cycle = result.negative_cycle
+    cheapest: dict[tuple[int, int], float] = {}
+    for e in graph.edges:
+        cheapest[(e.u, e.v)] = min(e.w, cheapest.get((e.u, e.v), math.inf))
+    closed = cycle + cycle[:1]
+    places_on = []
+    for v in cycle:
+        for pid in c.place_at_vertex.get(v, []):
+            places_on.append(c.places[pid]["name"])
+    body.update(
+        {
+            "cycle": [list(c.coords[v]) for v in closed],
+            "cycle_cost": round(sum(cheapest[(u, v)] for u, v in zip(closed, closed[1:], strict=False)), 2),
+            "cycle_places": places_on,
+            "counts": result.counts,
+        }
+    )
+    return body
+
+
 def compare(source_id, to_id=None) -> dict:
     """Run all three algorithms from the same place on the same graph."""
     c = campus()

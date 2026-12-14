@@ -21,6 +21,9 @@ export const api = {
   route: (from, to, algorithm) => get('/api/route', { from, to, algorithm }),
   destinations: (source, algorithm) => get('/api/destinations', { source, algorithm }),
   compare: (source, to) => get('/api/compare', { source, to }),
+  negative: () => get('/api/negative'),
+  negativeRoute: (from, to) => get('/api/negative/route', { from, to }),
+  negativeCycle: (source) => get('/api/negative/cycle', { source }),
 }
 
 export const ALGORITHM_LABELS = {
