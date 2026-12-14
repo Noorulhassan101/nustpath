@@ -135,6 +135,19 @@ def parse_graph(text: str) -> Graph:
     return Graph(n, edges)
 
 
+def format_graph(graph: Graph, comment: str | None = None) -> str:
+    """Graph as text in the standard file format (the inverse of :func:`parse_graph`)."""
+    lines = [f"# {line}" for line in comment.splitlines()] if comment else []
+    lines.append(f"{graph.n} {graph.m}")
+    lines.extend(f"{e.u} {e.v} {e.w}" for e in graph.edges)
+    return "\n".join(lines) + "\n"
+
+
+def write_graph(graph: Graph, path: str | Path, comment: str | None = None) -> None:
+    """Write a graph file in the standard format."""
+    Path(path).write_text(format_graph(graph, comment), encoding="utf-8")
+
+
 def read_graph(path: str | Path) -> Graph:
     """Read a graph file from disk. Raises FileNotFoundError or :class:`GraphFormatError`."""
     return parse_graph(Path(path).read_text(encoding="utf-8"))

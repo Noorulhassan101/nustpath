@@ -115,7 +115,7 @@ def trace_dijkstra_array(graph: Graph, source: int = 0) -> SSSPResult:
 def trace_bellman_ford(graph: Graph, source: int = 0) -> SSSPResult:
     _check(graph, source)
     n, m = graph.n, graph.m
-    edges = [(e.u, e.v, e.w) for e in graph.edges]
+    edges = graph.edges
     dist: list = [INF] * n
     pred: list[int | None] = [None] * n
     dist[source] = 0
@@ -126,12 +126,12 @@ def trace_bellman_ford(graph: Graph, source: int = 0) -> SSSPResult:
     for _ in range(n - 1):
         rounds += 1
         changes = []
-        for u, v, w in edges:
-            du = dist[u]
-            if du != INF and du + w < dist[v]:
-                dist[v] = du + w
-                pred[v] = u
-                changes.append([v, du + w, u])
+        for e in edges:
+            du = dist[e.u]
+            if du != INF and du + e.w < dist[e.v]:
+                dist[e.v] = du + e.w
+                pred[e.v] = e.u
+                changes.append([e.v, du + e.w, e.u])
         changed = bool(changes)
         steps.append({"step": len(steps) + 1, "round": rounds, "changes": changes})
         if not changed:
@@ -141,12 +141,12 @@ def trace_bellman_ford(graph: Graph, source: int = 0) -> SSSPResult:
     negative_cycle = None
     if changed:
         rounds += 1
-        for i, (u, v, w) in enumerate(edges):
-            du = dist[u]
-            if du != INF and du + w < dist[v]:
+        for i, e in enumerate(edges):
+            du = dist[e.u]
+            if du != INF and du + e.w < dist[e.v]:
                 relaxations += i + 1
-                pred[v] = u
-                negative_cycle = bf_module._recover_cycle(pred, v, n)
+                pred[e.v] = e.u
+                negative_cycle = bf_module._recover_cycle(pred, e.v, n)
                 break
         else:
             relaxations += m

@@ -64,7 +64,7 @@ def bellman_ford(graph: Graph, source: int = 0) -> SSSPResult:
     if not 0 <= source < n:
         raise ValueError(f"source vertex {source} is out of range (graph has {n} vertices: 0 to {n - 1})")
 
-    edges = [(e.u, e.v, e.w) for e in graph.edges]
+    edges = graph.edges  # read in place: no copy, so extra space stays O(V)
     dist: list = [INF] * n
     pred: list[int | None] = [None] * n
     dist[source] = 0
@@ -74,11 +74,11 @@ def bellman_ford(graph: Graph, source: int = 0) -> SSSPResult:
     for _ in range(n - 1):
         rounds += 1
         changed = False
-        for u, v, w in edges:
-            du = dist[u]
-            if du != INF and du + w < dist[v]:
-                dist[v] = du + w
-                pred[v] = u
+        for e in edges:
+            du = dist[e.u]
+            if du != INF and du + e.w < dist[e.v]:
+                dist[e.v] = du + e.w
+                pred[e.v] = e.u
                 changed = True
         if not changed:
             break
@@ -87,12 +87,12 @@ def bellman_ford(graph: Graph, source: int = 0) -> SSSPResult:
     negative_cycle = None
     if changed:  # all n - 1 rounds ran and the last still changed something: run the detection round
         rounds += 1
-        for i, (u, v, w) in enumerate(edges):
-            du = dist[u]
-            if du != INF and du + w < dist[v]:
+        for i, e in enumerate(edges):
+            du = dist[e.u]
+            if du != INF and du + e.w < dist[e.v]:
                 relaxations += i + 1
-                pred[v] = u
-                negative_cycle = _recover_cycle(pred, v, n)
+                pred[e.v] = e.u
+                negative_cycle = _recover_cycle(pred, e.v, n)
                 break
         else:
             relaxations += m

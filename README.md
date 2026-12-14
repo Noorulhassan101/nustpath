@@ -79,6 +79,21 @@ Bellman–Ford reports a reachable negative cycle instead of distances.
 
 Examples: `backend/data/samples/`.
 
+## Generate graphs and run the benchmarks
+
+```bash
+cd backend
+python -m benchmarks.generate --family sparse --vertices 500 --seed 1 --output sparse_500.txt
+#   families: sparse, dense (--density 0.5), negative_edges, negative_cycle, adverse
+
+python -m benchmarks.run          # full experiment plan, ~20-40 min; laptop only
+python -m benchmarks.run --quick  # tiny plan, a few seconds
+python -m benchmarks.plots        # figures from results.json
+```
+
+Results: `backend/benchmarks/results/results.csv`, `results.json` (with machine, versions, seeds) and
+`plots/`. Summary and analysis: `docs/benchmarks.md`.
+
 ## Tests
 
 ```bash
