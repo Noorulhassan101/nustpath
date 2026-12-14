@@ -58,6 +58,25 @@ run_algorithm --algorithm <dijkstra-heap|dijkstra-array|bellman-ford> --input <f
 
 `--source` defaults to vertex 0.
 
+## Graph file format
+
+```
+# Lines starting with # are comments; blank lines are ignored
+5 7          <- number of vertices, number of edges
+0 1 4.5      <- one directed edge per line: from  to  weight
+0 2 1
+1 3 -2
+...
+```
+
+- Vertices are numbered `0` to `n-1`.
+- Edges are directed: write a two-way path as two lines (`0 1 3` and `1 0 3`).
+- Weights are whole or decimal numbers and may be negative; `inf` and `nan` are rejected.
+- Self-loops and duplicate edges are allowed.
+- Malformed files are rejected with the line number, e.g. `line 4: vertex 9 is out of range`.
+
+Examples: `backend/data/samples/`.
+
 ## Tests
 
 ```bash
