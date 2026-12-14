@@ -1,0 +1,7 @@
+variant,pickup,dropoff,vertex_from,vertex_to,walk_minutes,cost
+delivery,Concordia 2 (C2),SEECS UG Block,360,3060,2.52,-1.26
+delivery,Concordia 1 (C1),NUST Business School (NBS),622,1780,4.22,-2.11
+delivery,Concordia 3 (C3) / South Edge Cafe,NUST Main Office,3084,2250,0.69,-0.34
+delivery,Maryam Mess,Zainab Hostel,2213,2452,3.68,-1.84
+delivery,Iqbal Mess,Ghazali Hostel 1,2607,2501,3.16,-1.58
+negative_cycle_extra,SEECS UG Block,Concordia 2 (C2),3060,360,2.52,-1.26

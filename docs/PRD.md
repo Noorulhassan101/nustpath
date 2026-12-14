@@ -330,4 +330,12 @@ Decisions made by Noor in planning on 14 December 2026.
 | 37 | Generators: spanning tree for reachability; potentials (0–100) for negative edges; reversed path for adverse order | Forward-only (DAG) negative graphs |
 | 38 | Memory from a separate tracemalloc run; results as CSV + JSON with environment | Memory measured during timed runs |
 | 39 | Bellman–Ford reads the edge list in place (O(V) extra space, faster) | Copying the edge list (141 MB on dense V = 2,000) |
+| 40 | Campus data fetched once from OpenStreetMap (bounding-box query) and saved as a raw snapshot | Live download; area query (servers overloaded) |
+| 41 | Every OSM path point is a vertex (3,207) | Junctions only (~780) |
+| 42 | Places cleaned with an allow-list in `campus/curation.py` (107 places); unlisted names dropped and printed | Drop/merge rule lists |
+| 43 | 15 hand-added links for OSM gaps confirmed walkable by Noor; "no" and "not sure" left out; 12 smaller gaps not reviewed | Automatic links within 25–40 m (18,000–33,000 fake edges) |
+| 44 | Hand-picked main entrances for 12 key places | Attach at outline centre only |
+| 45 | Small graph: 61 places, Gabriel ("nothing in between") edges, real walking-time weights; used for animations only | k-nearest; all pairs; using it for report tables (up to 8.7 min too long) |
+| 46 | Delivery variant: 5 new one-way delivery legs costing −0.5 × walking time; negative-cycle variant adds a paid return leg SEECS UG → C2 | Negative costs on existing walkway edges (create negative cycles) |
+| 47 | Case-study analysis: farthest places from SEECS UG and busiest walkways over all 11,342 place pairs | |
 | 35 | Step traces from separate traced copies (`core/trace.py`), tested to match the real algorithms; change-only steps `[vertex, new_dist, new_pred]` | Trace flag inside real algorithms (+18% dense); full snapshots (431 KB vs 10 KB); every-event traces |
