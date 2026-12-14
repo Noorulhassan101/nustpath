@@ -83,6 +83,19 @@ Examples: `backend/data/samples/`.
 cd backend && pytest
 ```
 
+## Checks (run before pushing; CI runs the same on every pull request)
+
+```bash
+cd backend
+ruff check .            # lint: likely bugs and style
+ruff format .           # auto-format (CI runs `ruff format --check .`)
+pip-audit --skip-editable
+cd ../frontend
+npm run lint && npm audit --audit-level=high
+```
+
+CI also runs a gitleaks secret scan and fails if a key or token is committed.
+
 ## Deployment
 
 Pushed to Vercel as one project using Vercel Services: `/api/*` goes to the Flask app in `backend/`,

@@ -117,16 +117,12 @@ def parse_graph(text: str) -> Graph:
     edge_lines = lines[1:]
     if len(edge_lines) != m:
         where = edge_lines[m][0] if len(edge_lines) > m else None
-        raise GraphFormatError(
-            f"header says {m} edges but the file has {len(edge_lines)} edge lines", where
-        )
+        raise GraphFormatError(f"header says {m} edges but the file has {len(edge_lines)} edge lines", where)
 
     edges: list[Edge] = []
     for number, tokens in edge_lines:
         if len(tokens) != 3:
-            raise GraphFormatError(
-                f"edge must have 3 values (from, to, weight), got {len(tokens)}", number
-            )
+            raise GraphFormatError(f"edge must have 3 values (from, to, weight), got {len(tokens)}", number)
         u = _parse_int(tokens[0], "'from' vertex", number)
         v = _parse_int(tokens[1], "'to' vertex", number)
         for x in (u, v):

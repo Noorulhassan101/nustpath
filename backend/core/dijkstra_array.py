@@ -25,7 +25,8 @@ so the counts are computed after the run from facts the run already knows:
 Together these give the O(V^2 + E) = O(V^2) bound.
 
 Ties are broken by the smaller vertex number (strict ``<`` in the scan), so results are deterministic.
-On negative weights the algorithm still runs but its answer can be wrong; the caller is responsible for warning.
+On negative weights the algorithm still runs but its answer can be wrong;
+the caller is responsible for warning.
 """
 
 from __future__ import annotations

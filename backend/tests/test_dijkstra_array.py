@@ -15,6 +15,7 @@ INF = math.inf
 
 # ---------- hand-solved graphs ----------
 
+
 def test_small_sample():
     g = read_graph(SAMPLES / "small.txt")
     r = dijkstra_array(g, 0)
@@ -94,6 +95,7 @@ def test_negative_weights_still_runs():
 
 # ---------- comparison with NetworkX on random graphs ----------
 
+
 @pytest.mark.parametrize("n, m", [(10, 0), (10, 15), (30, 60), (50, 400), (80, 3000), (120, 240)])
 @pytest.mark.parametrize("seed", range(5))
 def test_matches_networkx(n, m, seed):
@@ -105,6 +107,7 @@ def test_matches_networkx(n, m, seed):
 
 
 # ---------- derived operation counts ----------
+
 
 def instrumented_counts(graph: Graph, source: int) -> dict:
     """Reference implementation that counts inside the loops. Used only to check the derived counts."""
@@ -129,7 +132,9 @@ def instrumented_counts(graph: Graph, source: int) -> dict:
     return {"scans": scans, "relaxations": relaxations}
 
 
-@pytest.mark.parametrize("n, m, seed", [(1, 0, 0), (5, 0, 1), (10, 30, 2), (40, 100, 3), (60, 1500, 4), (100, 150, 5)])
+@pytest.mark.parametrize(
+    "n, m, seed", [(1, 0, 0), (5, 0, 1), (10, 30, 2), (40, 100, 3), (60, 1500, 4), (100, 150, 5)]
+)
 def test_derived_counts_match_instrumented(n, m, seed):
     g = random_graph(n, m, seed)
     assert dijkstra_array(g, 0).counts == instrumented_counts(g, 0)
@@ -142,4 +147,7 @@ def test_counts_on_small_sample():
 
 def test_counts_with_unreachable_vertices():
     r = dijkstra_array(parse_graph("4 2\n0 1 5\n2 3 1\n"), 0)
-    assert r.counts == {"scans": 12, "relaxations": 1}  # 2 settled + 1 empty pass, x 4 cells; only 0->1 relaxed
+    assert r.counts == {
+        "scans": 12,
+        "relaxations": 1,
+    }  # 2 settled + 1 empty pass, x 4 cells; only 0->1 relaxed

@@ -15,7 +15,8 @@ class SSSPResult:
     """What every algorithm returns.
 
     - ``dist[v]``: shortest distance from ``source`` to ``v`` (``math.inf`` if unreachable).
-    - ``pred[v]``: the vertex before ``v`` on a shortest path (``None`` for the source and unreachable vertices).
+    - ``pred[v]``: the vertex before ``v`` on a shortest path
+      (``None`` for the source and unreachable vertices).
     - ``counts``: machine-independent operation counts; the keys depend on the algorithm.
     - ``negative_cycle``: Bellman-Ford only. The vertices of a negative cycle reachable from the source,
       in cycle order; when set, ``dist`` and ``pred`` are not meaningful.
@@ -33,7 +34,10 @@ class SSSPResult:
         return self.negative_cycle is not None
 
     def path_to(self, v: int) -> list[int] | None:
-        """The shortest path from the source to ``v`` as a list of vertices, or ``None`` if ``v`` is unreachable."""
+        """The shortest path from the source to ``v`` as a list of vertices.
+
+        Returns ``None`` if ``v`` is unreachable.
+        """
         if self.has_negative_cycle:
             raise ValueError("shortest paths are undefined: a negative cycle is reachable from the source")
         if not 0 <= v < len(self.dist):

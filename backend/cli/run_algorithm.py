@@ -17,12 +17,14 @@ def build_parser() -> argparse.ArgumentParser:
         prog="run_algorithm",
         description="Single-source shortest paths: Dijkstra (heap), Dijkstra (array), Bellman-Ford.",
     )
-    parser.add_argument("--algorithm", required=True, choices=ALGORITHMS,
-                        help="which algorithm to run")
-    parser.add_argument("--input", required=True, metavar="FILE",
-                        help="graph file: vertex count, edge count, then one edge per line")
-    parser.add_argument("--source", type=int, default=0, metavar="VERTEX",
-                        help="source vertex (default: 0)")
+    parser.add_argument("--algorithm", required=True, choices=ALGORITHMS, help="which algorithm to run")
+    parser.add_argument(
+        "--input",
+        required=True,
+        metavar="FILE",
+        help="graph file: vertex count, edge count, then one edge per line",
+    )
+    parser.add_argument("--source", type=int, default=0, metavar="VERTEX", help="source vertex (default: 0)")
     return parser
 
 
@@ -39,8 +41,11 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     if not 0 <= args.source < graph.n:
-        print(f"error: source vertex {args.source} is out of range "
-              f"(graph has {graph.n} vertices: 0 to {graph.n - 1})", file=sys.stderr)
+        print(
+            f"error: source vertex {args.source} is out of range "
+            f"(graph has {graph.n} vertices: 0 to {graph.n - 1})",
+            file=sys.stderr,
+        )
         return 1
 
     print(f"Algorithm: {args.algorithm}")
