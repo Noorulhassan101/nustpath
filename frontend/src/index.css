@@ -1,11 +1,11 @@
-/* nustpath design: a navigation app. Navy frame, teal routes, orange destinations. */
+/* nustpath design: a navigation app in NUST blue. Deep NUST blue frame, sky-blue routes, gold destinations. */
 :root {
   color-scheme: only light;
-  --navy: #0b1f3a;
-  --navy-2: #132c52;
-  --route: #0d9488;
-  --route-glow: #5eead4;
-  --dest: #f97316;
+  --navy: #003366; /* NUST blue */
+  --navy-2: #0d3d78;
+  --route: #0ea5e9; /* sky: routes and start */
+  --route-glow: #7dd3fc;
+  --dest: #f59e0b; /* gold: destinations */
   --line: #e5e7eb;
 }
 
@@ -66,8 +66,8 @@ body {
 }
 
 .nav-item.active {
-  background: #ccfbf1;
-  color: #0f766e;
+  background: #e6eef7;
+  color: #003366;
   font-weight: 700;
 }
 
@@ -177,11 +177,11 @@ body {
 }
 
 .pin-start .pin-pulse {
-  background: rgba(13, 148, 136, 0.5);
+  background: rgba(14, 165, 233, 0.5);
 }
 
 .pin-end .pin-pulse {
-  background: rgba(249, 115, 22, 0.5);
+  background: rgba(245, 158, 11, 0.55);
 }
 
 @keyframes drop {
@@ -222,8 +222,8 @@ body {
 }
 
 .explain {
-  background: #f0fdfa;
-  border: 1px solid #ccfbf1;
+  background: #f0f7ff;
+  border: 1px solid #c4d6ea;
   min-height: 52px;
 }
 
@@ -361,7 +361,7 @@ body {
 .theory h2 {
   font-size: 19px;
   margin-top: 30px;
-  border-bottom: 2px solid #ccfbf1;
+  border-bottom: 2px solid #c4d6ea;
   padding-bottom: 4px;
   color: var(--navy);
 }
@@ -401,7 +401,7 @@ body {
 }
 
 .theory th {
-  background: #f0fdfa;
+  background: #f0f7ff;
 }
 
 /* ---------- landing page ---------- */
@@ -415,10 +415,12 @@ body {
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(1200px 600px at 80% 20%, rgba(13, 148, 136, 0.28), transparent 60%),
-    radial-gradient(800px 500px at 10% 90%, rgba(37, 99, 235, 0.22), transparent 60%),
-    var(--navy);
-  color: white;
+    radial-gradient(900px 500px at 85% 15%, rgba(14, 165, 233, 0.16), transparent 60%),
+    radial-gradient(700px 450px at 5% 95%, rgba(245, 158, 11, 0.1), transparent 60%),
+    radial-gradient(circle at 1px 1px, rgba(0, 51, 102, 0.07) 1px, transparent 0) 0 0 / 26px 26px,
+    linear-gradient(180deg, #ffffff, #eef4fb);
+  color: var(--navy);
+  border-bottom: 1px solid #dbe5f1;
 }
 
 .hero-inner {
@@ -439,11 +441,11 @@ body {
   font-size: clamp(38px, 5vw, 62px);
   line-height: 1.05;
   letter-spacing: -1.5px;
-  color: white;
+  color: var(--navy);
 }
 
 .accent {
-  color: var(--route-glow);
+  color: #0284c7; /* sky-600: readable on white */
 }
 
 .accent-dark {
@@ -463,12 +465,12 @@ body {
 
 .hero-walkways {
   fill: none;
-  stroke: rgba(148, 163, 184, 0.45);
+  stroke: rgba(0, 51, 102, 0.22);
   stroke-width: 1.2;
 }
 
 .hero-place {
-  fill: rgba(203, 213, 225, 0.75);
+  fill: rgba(0, 51, 102, 0.35);
 }
 
 .hero-route,
@@ -482,12 +484,12 @@ body {
 }
 
 .hero-route {
-  stroke: var(--route-glow);
+  stroke: var(--route);
   stroke-width: 5;
 }
 
 .hero-route-glow {
-  stroke: rgba(94, 234, 212, 0.35);
+  stroke: rgba(14, 165, 233, 0.3);
   stroke-width: 14;
   filter: blur(4px);
 }
@@ -505,7 +507,7 @@ body {
 
 .hero-pin.start,
 .hero-pulse.start {
-  fill: #14b8a6;
+  fill: var(--route);
 }
 
 .hero-pin.end,
@@ -544,8 +546,9 @@ body {
   bottom: 16px;
   padding: 10px 14px;
   border-radius: 10px;
-  background: rgba(11, 31, 58, 0.75);
-  border: 1px solid rgba(94, 234, 212, 0.35);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #c4d6ea;
+  box-shadow: 0 6px 18px rgba(0, 51, 102, 0.12);
   backdrop-filter: blur(6px);
   animation: rise 400ms 1.2s ease-out both;
 }
@@ -565,11 +568,11 @@ body {
 }
 
 .algo-strip {
-  background: #f0fdfa;
+  background: #f0f7ff;
 }
 
 .algo-card {
-  border-top: 4px solid var(--route);
+  border-top: 4px solid var(--navy);
 }
 
 .landing-footer {
@@ -594,4 +597,9 @@ body {
 
 .small {
   font-size: 12px;
+}
+
+/* Mantine's default "dimmed" grey is too faint to read comfortably (3.2:1); use a darker grey (6:1). */
+:root[data-mantine-color-scheme='light'] {
+  --mantine-color-dimmed: #56606b;
 }

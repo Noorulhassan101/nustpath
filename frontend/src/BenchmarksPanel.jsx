@@ -57,7 +57,7 @@ export default function BenchmarksPanel({ state, setState }) {
             <List.Item key={f}>{f}</List.Item>
           ))}
         </List>
-        <Alert variant="light" color="teal" mt="md" p="xs">
+        <Alert variant="light" color="nust" mt="md" p="xs">
           <Text size="sm">
             <b>Use</b> the heap version whenever all weights are non-negative, and Bellman–Ford whenever negative weights
             may appear.

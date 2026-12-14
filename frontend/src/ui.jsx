@@ -28,7 +28,7 @@ export function AlgorithmSelect({ value, onChange, algorithms }) {
   )
 }
 
-export function Stat({ label, value, unit, digits = 1, color = 'teal' }) {
+export function Stat({ label, value, unit, digits = 1, color = 'nust.8' }) {
   const shown = useCountUp(value)
   return (
     <Paper withBorder radius="lg" p="sm" className="stat">

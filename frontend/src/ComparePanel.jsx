@@ -44,7 +44,7 @@ export default function ComparePanel({ campus, source, setSource, target, setTar
         {campus.graph.edges.toLocaleString()} edges) and see how differently they work to reach the same answer.
       </Text>
       <PlacePicker label="From" places={campus.places} value={source} onChange={setSource} />
-      <PlacePicker label="To (optional)" places={campus.places} value={target} onChange={setTarget} color="orange" clearable />
+      <PlacePicker label="To (optional)" places={campus.places} value={target} onChange={setTarget} color="gold" clearable />
       <Button size="md" leftSection={<IconScale size={20} />} onClick={runAll} loading={busy}>
         Run all three
       </Button>
@@ -52,7 +52,7 @@ export default function ComparePanel({ campus, source, setSource, target, setTar
       {result && (
         <Card className="fade-in">
           <Alert
-            color={result.distances_match ? 'teal' : 'red'}
+            color={result.distances_match ? 'nust' : 'red'}
             icon={result.distances_match ? <IconCheck /> : <IconX />}
             mb="sm"
           >
@@ -81,7 +81,7 @@ export default function ComparePanel({ campus, source, setSource, target, setTar
               <Table.Tr>
                 <Table.Td>Time</Table.Td>
                 {result.results.map((r) => (
-                  <Table.Td key={r.algorithm} fw={r.time_ms === fastest ? 700 : 400} c={r.time_ms === fastest ? 'teal' : undefined}>
+                  <Table.Td key={r.algorithm} fw={r.time_ms === fastest ? 700 : 400} c={r.time_ms === fastest ? 'nust.8' : undefined}>
                     {r.time_ms.toFixed(2)} ms
                   </Table.Td>
                 ))}

@@ -2,6 +2,7 @@ import L from 'leaflet'
 import { useEffect, useMemo, useState } from 'react'
 import { CircleMarker, MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap } from 'react-leaflet'
 import { CATEGORY_COLORS, fmtMinutes } from './api'
+import { metres, walked } from './routeMath'
 import { COLORS } from './theme'
 
 // OpenStreetMap's standard tiles (free, no key), softened with CSS (.map .leaflet-tile-pane) so routes stand out.
@@ -37,24 +38,49 @@ const pin = (kind) =>
   })
 const PINS = { start: pin('start'), end: pin('end') }
 
-// A route that draws itself from start to end, like a navigation app.
-function DrawnRoute({ positions, style, duration = 900 }) {
-  const [count, setCount] = useState(2)
+const FLY_SECONDS = 0.8
+
+// A route that draws itself at a steady walking pace along the real path, with a walker dot at its head.
+// It waits for the map to finish flying, so the drawing is never hidden by the zoom.
+function DrawnRoute({ positions, style, delay = FLY_SECONDS * 1000 + 100, walker = true }) {
+  const cum = useMemo(() => {
+    const out = [0]
+    for (let i = 1; i < positions.length; i++) out.push(out[i - 1] + metres(positions[i - 1], positions[i]))
+    return out
+  }, [positions])
+  const total = cum[cum.length - 1]
+  const duration = Math.min(3200, Math.max(1400, total * 2.2)) // ~2 ms per metre, 1.4–3.2 s
+  const [d, setD] = useState(0)
+
   useEffect(() => {
     let frame
-    const t0 = performance.now()
+    let t0 = null
+    const ease = (k) => (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2)
     const tick = (now) => {
-      const k = Math.min(1, (now - t0) / duration)
-      setCount(Math.max(2, Math.ceil(k * positions.length)))
+      t0 ??= now + delay
+      const k = Math.max(0, Math.min(1, (now - t0) / duration))
+      setD(ease(k) * total)
       if (k < 1) frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [positions, duration])
+  }, [positions, total, duration, delay])
+
+  const shown = walked(positions, cum, d)
+  const head = shown[shown.length - 1]
+  const done = d >= total
   return (
     <>
-      <Polyline positions={positions.slice(0, count)} pathOptions={{ ...style, color: '#ffffff', weight: style.weight + 4, opacity: 0.9 }} />
-      <Polyline positions={positions.slice(0, count)} pathOptions={style} />
+      <Polyline positions={positions} pathOptions={{ ...style, opacity: 0.18, dashArray: '2 8' }} />
+      <Polyline positions={shown} pathOptions={{ ...style, color: '#ffffff', weight: style.weight + 5, opacity: 0.95 }} />
+      <Polyline positions={shown} pathOptions={style} />
+      {walker && !done && (
+        <CircleMarker
+          center={head}
+          radius={7}
+          pathOptions={{ color: '#ffffff', weight: 3, fillColor: style.color, fillOpacity: 1, className: 'walker' }}
+        />
+      )}
     </>
   )
 }
@@ -64,7 +90,7 @@ function FlyTo({ points }) {
   const map = useMap()
   useEffect(() => {
     if (!points || points.length < 2) return
-    map.flyToBounds(L.latLngBounds(points), { padding: [60, 60], duration: 0.8, maxZoom: 18 })
+    map.flyToBounds(L.latLngBounds(points), { padding: [60, 60], duration: FLY_SECONDS, maxZoom: 18 })
   }, [points, map])
   return null
 }

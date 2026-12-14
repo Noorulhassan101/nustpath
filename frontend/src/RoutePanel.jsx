@@ -41,8 +41,8 @@ export default function RoutePanel({ campus, from, to, setFrom, setTo, result, s
       </Text>
       <Group align="flex-end" gap={6} wrap="nowrap">
         <Stack gap={6} style={{ flex: 1 }}>
-          <PlacePicker label="From" places={campus.places} value={from} onChange={setFrom} color="teal" />
-          <PlacePicker label="To" places={campus.places} value={to} onChange={setTo} color="orange" />
+          <PlacePicker label="From" places={campus.places} value={from} onChange={setFrom} color="sky" />
+          <PlacePicker label="To" places={campus.places} value={to} onChange={setTo} color="gold" />
         </Stack>
         <Tooltip label="Swap start and destination">
           <ActionIcon variant="light" size="lg" mb={22} onClick={swap} aria-label="Swap">
@@ -61,14 +61,14 @@ export default function RoutePanel({ campus, from, to, setFrom, setTo, result, s
             <Stat label="Walking time" value={result.minutes} unit="min" />
             <Stat label="Distance" value={result.metres} unit="m" digits={0} color="navy" />
           </Group>
-          <Timeline active={2} bulletSize={22} lineWidth={2} color="teal">
+          <Timeline active={2} bulletSize={22} lineWidth={2} color="nust">
             <Timeline.Item bullet={<IconMapPin size={13} />} title={result.from} />
             <Timeline.Item bullet={<IconWalk size={13} />} title="On the way">
               <Text size="sm" c="dimmed">
                 {result.places_passed.length ? result.places_passed.join(' → ') : 'No other places on the way'}
               </Text>
             </Timeline.Item>
-            <Timeline.Item bullet={<IconFlag size={13} />} title={result.to} color="orange" />
+            <Timeline.Item bullet={<IconFlag size={13} />} title={result.to} color="gold" />
           </Timeline>
           <Text size="xs" c="dimmed" mt="md" mb={4}>
             How it was computed (single run):

@@ -14,7 +14,7 @@ const GROUPS = {
 }
 
 // Searchable place picker, grouped by category. Places can also be picked by clicking them on the map.
-export default function PlacePicker({ label, places, value, onChange, color = 'teal', clearable = false, placeholder }) {
+export default function PlacePicker({ label, places, value, onChange, color = 'sky', clearable = false, placeholder }) {
   const data = useMemo(
     () =>
       Object.entries(GROUPS)

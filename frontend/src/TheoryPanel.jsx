@@ -28,7 +28,7 @@ export default function TheoryPanel({ state, setState, goTo }) {
       </Table>
       <Card>
         <Group gap={6} mb={4}>
-          <IconCheck size={18} color="var(--mantine-color-teal-6)" />
+          <IconCheck size={18} color="var(--mantine-color-sky-6)" />
           <Text fw={700}>When to use it</Text>
         </Group>
         <Text size="sm" mb="sm">

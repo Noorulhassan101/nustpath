@@ -36,8 +36,8 @@ const FEATURES = [
 ]
 
 const ALGORITHMS = [
-  { name: 'Dijkstra (binary heap)', bound: 'O((V + E) log V)', verdict: 'Fastest on every graph we tested without negative weights.', color: 'teal' },
-  { name: 'Dijkstra (array)', bound: 'O(V²)', verdict: 'Simple; scans every place each step. Never the fastest in our tests.', color: 'orange' },
+  { name: 'Dijkstra (binary heap)', bound: 'O((V + E) log V)', verdict: 'Fastest on every graph we tested without negative weights.', color: 'nust' },
+  { name: 'Dijkstra (array)', bound: 'O(V²)', verdict: 'Simple; scans every place each step. Never the fastest in our tests.', color: 'gold' },
   { name: 'Bellman–Ford', bound: 'O(V · E)', verdict: 'The only one correct with negative weights, and it detects negative cycles.', color: 'red' },
 ]
 
@@ -111,10 +111,10 @@ function HeroMap() {
       </svg>
       {route && (
         <div key={`label-${i}`} className="hero-route-label">
-          <Text size="sm" fw={600} c="white">
+          <Text size="sm" fw={600} c="nust.9">
             {route.from} → {route.to}
           </Text>
-          <Text size="xs" c="teal.2">
+          <Text size="xs" c="sky.7">
             {route.minutes.toFixed(1)} min walk · {route.metres} m
           </Text>
         </div>
@@ -129,13 +129,13 @@ export default function Landing({ open }) {
       <section className="hero">
         <Container size="xl" className="hero-inner">
           <Stack gap="lg" className="hero-text">
-            <Badge size="lg" variant="light" color="teal" radius="sm" className="hero-badge">
+            <Badge size="lg" variant="light" color="nust" radius="sm" className="hero-badge">
               NUST H-12 · shortest paths, explained
             </Badge>
             <Title order={1} className="hero-title">
               Find the fastest way <span className="accent">across NUST</span>
             </Title>
-            <Text size="xl" c="gray.3" maw={560}>
+            <Text size="xl" c="gray.7" maw={560}>
               Walking routes between 107 campus places, worked out by three classic shortest-path algorithms. Then watch
               how each one finds the answer, and when one of them gets it wrong.
             </Text>
@@ -143,7 +143,7 @@ export default function Landing({ open }) {
               <Button size="lg" rightSection={<IconArrowRight size={20} />} onClick={() => open('route')}>
                 Find a route
               </Button>
-              <Button size="lg" variant="white" color="navy" leftSection={<IconMovie size={20} />} onClick={() => open('animate')}>
+              <Button size="lg" variant="outline" color="nust" leftSection={<IconMovie size={20} />} onClick={() => open('animate')}>
                 See how it works
               </Button>
             </Group>
@@ -154,10 +154,10 @@ export default function Landing({ open }) {
                 ['3', 'algorithms compared'],
               ].map(([n, label]) => (
                 <div key={label}>
-                  <Text fz={28} fw={800} c="white" lh={1}>
+                  <Text fz={28} fw={800} c="nust.8" lh={1}>
                     {n}
                   </Text>
-                  <Text size="sm" c="gray.4">
+                  <Text size="sm" c="gray.6">
                     {label}
                   </Text>
                 </div>

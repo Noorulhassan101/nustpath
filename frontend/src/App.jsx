@@ -50,7 +50,7 @@ function Logo({ onClick, dark = false }) {
   return (
     <UnstyledButton onClick={onClick} aria-label="nustpath home">
       <Group gap={8} wrap="nowrap">
-        <ThemeIcon size={34} radius="md" variant="gradient" gradient={{ from: 'teal.5', to: 'cyan.7', deg: 135 }}>
+        <ThemeIcon size={34} radius="md" variant="gradient" gradient={{ from: 'nust.8', to: 'sky.5', deg: 135 }}>
           <IconRoute size={20} />
         </ThemeIcon>
         <Text fw={800} fz={20} c={dark ? 'white' : 'navy.9'} style={{ letterSpacing: -0.5 }}>

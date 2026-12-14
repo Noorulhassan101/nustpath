@@ -57,7 +57,7 @@ export default function NegativePanel({ campus, state, setState }) {
             Dijkstra settles places too early and misses some of these shortcuts; Bellman–Ford does not.
           </Text>
           <PlacePicker label="From" places={campus.places} value={from} onChange={(id) => set({ from: id })} />
-          <PlacePicker label="To" places={campus.places} value={to} onChange={(id) => set({ to: id })} color="orange" />
+          <PlacePicker label="To" places={campus.places} value={to} onChange={(id) => set({ to: id })} color="gold" />
           <Button size="md" leftSection={<IconPlayerPlay size={20} />} onClick={run} loading={busy}>
             Run Dijkstra and Bellman–Ford
           </Button>
@@ -101,7 +101,7 @@ export default function NegativePanel({ campus, state, setState }) {
                 <Table.Td c={routeResult.dijkstra_wrong ? 'red' : undefined} fw={700}>
                   {fmtMinutes(routeResult.dijkstra.minutes)}
                 </Table.Td>
-                <Table.Td c="teal" fw={700}>
+                <Table.Td c="nust.8" fw={700}>
                   {fmtMinutes(routeResult.bellman_ford.minutes)}
                 </Table.Td>
               </Table.Tr>
@@ -112,7 +112,7 @@ export default function NegativePanel({ campus, state, setState }) {
               </Table.Tr>
             </Table.Tbody>
           </Table>
-          <Text size="sm" mt="sm" c={routeResult.dijkstra_wrong ? 'red' : 'teal'} fw={600}>
+          <Text size="sm" mt="sm" c={routeResult.dijkstra_wrong ? 'red' : 'nust.8'} fw={600}>
             {routeResult.dijkstra_wrong
               ? `Dijkstra is wrong by ${routeResult.difference_minutes.toFixed(2)} min: it missed a cheaper route through a paid delivery.`
               : 'Here Dijkstra happens to be right, but nothing guarantees it on this map.'}
@@ -143,7 +143,7 @@ export default function NegativePanel({ campus, state, setState }) {
               </Text>
             </>
           ) : (
-            <Alert color="teal">No negative cycle reachable from {cycleResult.source}.</Alert>
+            <Alert color="nust">No negative cycle reachable from {cycleResult.source}.</Alert>
           )}
         </Card>
       )}
