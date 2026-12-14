@@ -4,6 +4,8 @@ import CampusMap from './CampusMap'
 import AnimatePanel from './AnimatePanel'
 import { animateHighlight } from './animateHighlight'
 import ComparePanel from './ComparePanel'
+import GraphPanel from './GraphPanel'
+import GraphView from './GraphView'
 import NegativePanel from './NegativePanel'
 import { negativeHighlight } from './negativeHighlight'
 import DestinationsPanel from './DestinationsPanel'
@@ -15,6 +17,7 @@ const TABS = [
   { id: 'compare', label: 'Compare' },
   { id: 'negative', label: 'Negative weights' },
   { id: 'animate', label: 'Animate' },
+  { id: 'graph', label: 'Your graph' },
 ]
 
 function App() {
@@ -30,6 +33,7 @@ function App() {
   const [destResult, setDestResult] = useState(null)
   const [compareResult, setCompareResult] = useState(null)
   const [animate, setAnimate] = useState({ anim: null, step: 0, playing: false, speed: 1.5, algorithm: 'dijkstra-heap', source: null, places: null })
+  const [graph, setGraph] = useState({ info: null, text: '', name: '', algorithm: 'dijkstra-heap', source: 0, result: null, anim: null, showAnimation: false, step: 0, playing: false, speed: 1.5 })
   const [negative, setNegative] = useState({ info: null, mode: 'delivery', from: null, to: null, routeResult: null, cycleResult: null })
 
   useEffect(() => {
@@ -124,6 +128,7 @@ function App() {
         )}
         {tab === 'negative' && <NegativePanel campus={campus} state={negative} setState={setNegative} />}
         {tab === 'animate' && <AnimatePanel campus={campus} state={animate} setState={setAnimate} />}
+        {tab === 'graph' && <GraphPanel campus={campus} state={graph} setState={setGraph} />}
         {tab === 'compare' && (
           <ComparePanel
             campus={campus}
@@ -142,7 +147,11 @@ function App() {
         </footer>
       </aside>
       <main>
-        <CampusMap campus={campus} highlight={highlight} onPlaceClick={onPlaceClick} />
+        {tab === 'graph' ? (
+          <GraphView graph={graph} />
+        ) : (
+          <CampusMap campus={campus} highlight={highlight} onPlaceClick={onPlaceClick} />
+        )}
       </main>
     </div>
   )
