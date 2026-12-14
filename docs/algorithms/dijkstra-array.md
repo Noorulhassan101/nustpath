@@ -1,6 +1,6 @@
 # Dijkstra's algorithm with an array
 
-Owner: Muhammad Noor-ul-Hassan · Code: `backend/core/dijkstra_array.py`
+Code: `backend/core/dijkstra_array.py`
 
 ## Idea
 

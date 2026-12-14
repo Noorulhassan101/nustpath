@@ -53,10 +53,12 @@ cd frontend && npm run dev            # site on http://localhost:5173, /api is p
 ## Command line
 
 ```bash
-run_algorithm --algorithm <dijkstra-heap|dijkstra-array|bellman-ford> --input <file> [--source <vertex>]
+run_algorithm --algorithm <dijkstra-heap|dijkstra-array|bellman-ford> --input <file> [--source <vertex>] [--all]
 ```
 
-`--source` defaults to vertex 0.
+`--source` defaults to vertex 0. Prints the algorithm, input size, time, operation counts and, for graphs up
+to 20 vertices (or with `--all`), every vertex's distance and route. Dijkstra warns on negative weights;
+Bellman–Ford reports a reachable negative cycle instead of distances.
 
 ## Graph file format
 

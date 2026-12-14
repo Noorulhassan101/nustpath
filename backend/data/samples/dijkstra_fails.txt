@@ -1,0 +1,9 @@
+# Negative edge that makes Dijkstra give a wrong answer.
+# Dijkstra settles vertex 1 (distance 1) and relaxes 1 -> 3 before it finds the cheaper
+# route to 1 through the -10 edge, so it reports distance 3 for vertex 3.
+# Correct distances from vertex 0 (Bellman-Ford): 0, -5, 5, -3
+4 4
+0 1 1
+0 2 5
+2 1 -10
+1 3 2
