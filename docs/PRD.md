@@ -326,3 +326,4 @@ Decisions made by Noor in planning on 14 December 2026.
 | 32 | Noor owns and builds all work; all issues assigned to Noor | Per-member split from the proposal |
 | 33 | Remaining work grouped into 7 big issues, created one at a time | ~20 small issues |
 | 34 | CLI prints a full table up to 20 vertices, else a summary; `--all` forces the table | Always print every vertex |
+| 35 | Step traces from separate traced copies (`core/trace.py`), tested to match the real algorithms; change-only steps `[vertex, new_dist, new_pred]` | Trace flag inside real algorithms (+18% dense); full snapshots (431 KB vs 10 KB); every-event traces |
