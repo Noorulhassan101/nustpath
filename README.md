@@ -137,6 +137,8 @@ everything else to the built React app in `frontend/`.
 Never commit keys or tokens. Put them in a `.env` file (ignored by git); share variable names via
 `.env.example`.
 
-## Data credits
+## Licence
 
-Campus map data © OpenStreetMap contributors, available under the Open Database License.
+nustpath's code is under the [MIT License](LICENSE). Map data © OpenStreetMap contributors, under the Open
+Database License (ODbL); the campus graph files are derived from it and stay under the ODbL. Libraries and fonts
+keep their own licences: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
